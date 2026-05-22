@@ -36,99 +36,110 @@ import {
   Gamepad2,
   HelpCircle,
   Download,
+  BookOpen,
+  Briefcase,
+  Zap,
+  GraduationCap,
 } from "lucide-react";
 
 // ============================================================================
-// SITE CONFIGURATION - EDITATI AICI INFORMATIILE VOASTRE
+// SITE CONFIGURATION
 // ============================================================================
 const siteConfig = {
-  name: "Stefan Ionut Razvan",
-  title: "Full-Stack Developer",
-  subtitle: "Masterand in Medii Virtuale",
+  name: "Ștefan Ionuț Răzvan",
+  title: "Dezvoltator Aplicații Web & Mentor Matematică și Informatică",
+  subtitle: "Masterand în Medii Virtuale Multimodale Distribuite",
+  university: "Universitatea Ovidius din Constanța",
   email: "stefan.razvan2103@gmail.com",
   phone: "+40 732 336 734",
   whatsapp: "40732336734",
   profileImage: "/images/profile.jpg",
-  cvUrl: "/cv/Stefan_Razvan_CV.pdf",
+  cvUrl: "/CV.pdf",
   social: {
-    github: "https://github.com/stefan-razvan",
-    linkedin: "https://linkedin.com/in/stefan-razvan",
+    github: "https://github.com/Razvan0307",
+    linkedin: "https://www.linkedin.com/in/stefan-razvan-411331295/",
   },
   navLinks: [
-    { label: "Acasa", href: "#hero" },
+    { label: "Acasă", href: "#hero" },
     { label: "Despre", href: "#about" },
     { label: "Servicii", href: "#services" },
     { label: "Proiecte", href: "#projects" },
     { label: "Contact", href: "#contact" },
   ],
   about: {
-    description: `Sunt un dezvoltator Full-Stack pasionat de crearea experientelor digitale memorabile. 
-    Cu expertiza in React, Next.js si tehnologii moderne de web, transform ideile in realitate digitala.
-    Ca Masterand in Medii Virtuale, explorez constant granitele dintre lumea fizica si cea digitala.`,
+    description: `Sunt dezvoltator full-stack și masterand la Universitatea Ovidius din Constanța. 
+    Pasiunea mea pentru tehnologie s-a concretizat prin dezvoltarea de platforme complexe (precum aplicații 
+    de management al flotelor auto și sisteme de verificare a istoricului vehiculelor). În paralel cu 
+    dezvoltarea de aplicații web moderne, îmi dedic timpul mentoratului, ajutând elevii și studenții să 
+    înțeleagă logica din spatele matematicii și informaticii.`,
     stats: [
-      { label: "Ani Experienta", value: "5+" },
-      { label: "Proiecte Finalizate", value: "50+" },
-      { label: "Clienti Multumiti", value: "30+" },
-      { label: "Tehnologii", value: "15+" },
+      { label: "Ani Experiență", value: "3+", icon: "Briefcase" },
+      { label: "Tehnologii", value: "15+", icon: "Code2" },
+      { label: "Elevi Pregătiți", value: "20+", icon: "GraduationCap" },
     ],
   },
 
   services: [
     {
-      title: "Dezvoltare Aplicatii Web",
-      icon: "Layout",
-      shortDescription:
-        "Solutii full-stack moderne, de la arhitectura la implementare.",
-      fullDescription:
-        "Construiesc platforme web scalabile (precum sisteme de fleet management sau monitorizare asset-uri) folosind tehnologii de ultima ora pentru performanta si securitate.",
-      features: [
-        "Arhitectura React / Next.js si Node.js",
-        "Baze de date cloud (MongoDB Atlas / SQL)",
-        "Integrare API-uri GPS si tehnologie NFC",
-        "Interfete intuitive bilingve (i18next)",
-      ],
-      pricing: "De la 500 EUR / proiect",
-      cta: "Hai sa discutam proiectul tau",
-    },
-    {
-      title: "Meditatii Matematica (1-12)",
+      title: "Meditații Matematică (Clasele 1-12)",
       icon: "Calculator",
       shortDescription:
-        "Pregatire pentru succesul la Evaluarea Nationala si Bacalaureat.",
+        "Pregătire pentru Bacalaureat, Evaluarea Națională și admitere la facultate.",
       fullDescription:
-        "Sedinte personalizate axate pe intelegerea logica a matematicii. Ajut elevii sa recupereze materia si sa obtina rezultate excelente la examenele nationale.",
+        "Oferă sesiuni personalizate axate pe înțelegerea logică a matematicii, nu pe memorare mecanică. Ajut elevii să recupereze materia, să consolideze cunoștințele și să obțină rezultate excelente la examenele naționale. Metodologia se concentrează pe rezolvarea de probleme practice și dezvoltarea gândirii analitice.",
       features: [
-        "Explicatii logice adaptate nivelului elevului",
-        "Pregatire intensiva pentru subiecte de examen",
-        "Suport constant pentru teme si evaluari",
-        "Monitorizarea progresului lunar",
+        "Pregătire intensivă pentru Bacalaureat și Evaluarea Națională",
+        "Explicații logice adaptate nivelului fiecărui elev",
+        "Suport constant pentru teme și evaluări curente",
+        "Pregătire pentru admitere la facultățile de profil (Politehnica, ASE, etc.)",
+        "Monitorizarea progresului și simulări de examen",
       ],
-      pricing: "80 RON / sedinta (2h)",
-      cta: "Rezerva o sedinta",
+      pricing: "80 RON / ședință (2h)",
+      cta: "Rezervă o ședință",
     },
     {
-      title: "Meditatii Informatica (1-12)",
+      title: "Meditații Informatică (Clasele 1-12)",
       icon: "Code2",
       shortDescription:
-        "Programare C++, algoritmi si logica pentru viitorii ingineri.",
+        "Programare C/C++, algoritmi și logică pentru viitorii ingineri.",
       fullDescription:
-        "Predau bazele programarii si algoritmica avansata. Ne concentram pe rezolvarea problemelor de tip olimpiada sau bacalaureat si pe dezvoltarea gandirii logice.",
+        "Predau bazele programării și algoritmică avansată în limbajul C/C++. Ne concentrăm pe rezolvarea problemelor de tip olimpiadă sau bacalaureat și pe dezvoltarea gândirii logice. Elevii învață să scrie cod eficient, să înțeleagă structurile de date și să rezolve probleme complexe pas cu pas.",
       features: [
-        "Bazele programarii in limbajul C++",
-        "Algoritmi si structuri de date",
-        "Pregatire completa pentru proba de BAC",
-        "Dezvoltare de mici proiecte practice",
+        "Bazele programării în limbajul C/C++ de la zero",
+        "Algoritmi fundamentali și structuri de date",
+        "Pregătire completă pentru proba de Bacalaureat la Informatică",
+        "Rezolvare de probleme tip olimpiadă (nivel județean și național)",
+        "Dezvoltare de mici proiecte practice și portofoliu",
+        "Înțelegerea logicii de programare și debugging eficient",
       ],
-      pricing: "100 RON / sedinta (2h)",
-      cta: "Vreau sa invat programare",
+      pricing: "100 RON / ședință (2h)",
+      cta: "Vreau să învăț programare",
+    },
+    {
+      title: "Dezvoltare Aplicații Web",
+      icon: "Layout",
+      shortDescription:
+        "Site-uri de prezentare, aplicații personalizate și soluții full-stack moderne.",
+      fullDescription:
+        "Construiesc platforme web scalabile și performante folosind tehnologii de ultimă oră: React, Next.js, Node.js, MongoDB. De la site-uri simple de prezentare până la aplicații complexe de management (fleet management, verificare istoric auto), ofer soluții complete adaptate nevoilor tale. Fiecare proiect include design responsive, optimizare SEO și securitate.",
+      features: [
+        "Site-uri de prezentare profesionale cu design modern",
+        "Aplicații web personalizate (React, Next.js, Node.js)",
+        "Integrare API-uri și servicii externe (Google Maps, plăți online)",
+        "Optimizare pentru performanță și SEO",
+        "Baze de date cloud (MongoDB Atlas, PostgreSQL)",
+        "Hosting și mentenanță continuă",
+      ],
+      pricing: "De la 500 EUR / proiect",
+      cta: "Hai să discutăm proiectul tău",
     },
   ],
   projects: [
     {
-      title: "LogiFleet - Management de Flota",
+      title: "LogiFleet - Platformă Management de Flotă",
       description:
-        "Lucrarea mea de licenta: o platforma integrata pentru administrarea vehiculelor comerciale. Include monitorizarea locatiei prin GPS (integrare Traccar), gestionarea rutelor si a soferilor, precum si rapoarte automate pentru costuri si mentenanta. Interfata este complet bilingva (Romana/Engleza).",
-      tags: ["React", "Node.js", "MongoDB Atlas", "Leaflet"],
+        "Lucrarea mea de licență: o platformă integrată pentru administrarea vehiculelor comerciale. Include monitorizarea locației în timp real prin GPS (integrare cu Traccar Server), gestionarea rutelor și șoferilor, rapoarte automate pentru costuri și mentenanță. Interfața este complet bilingvă (Română/Engleză) și oferă hărți interactive prin Leaflet.",
+      tags: ["React", "Node.js", "MongoDB Atlas", "Leaflet", "JWT", "Express"],
       image: "/images/projects/dashboard.webp",
       liveUrl: "#",
       githubUrl: "https://github.com/Razvan0307/SR-WebSite",
@@ -152,24 +163,39 @@ const siteConfig = {
 // ============================================================================
 const terminalCommands = {
   help: {
-    description: "Afiseaza toate comenzile disponibile",
+    description: "Afișează toate comenzile disponibile",
     response: `
 ╔════════════════════════════════════════════╗
 ║     COMENZI DISPONIBILE - C++ Terminal     ║
 ╠════════════════════════════════════════════╣
-║  help        - Afiseaza acest meniu        ║
-║  get_cv      - Descarca CV-ul meu          ║
-║  skills      - Vezi abilitatile mele       ║
-║  contact     - Informatii de contact       ║
+║  help        - Afișează acest meniu        ║
+║  whoami      - Cine sunt eu?               ║
+║  get_cv      - Descarcă CV-ul meu          ║
+║  skills      - Vezi abilitățile mele       ║
+║  contact     - Informații de contact       ║
 ║  projects    - Proiecte recente            ║
-║  game        - Joaca X si 0                ║
-║  clear       - Curata terminalul           ║
-║  about       - Despre mine                 ║
+║  game        - Joacă X și 0                ║
+║  clear       - Curăță terminalul           ║
 ║  matrix      - Efect Matrix                ║
 ╚════════════════════════════════════════════╝`,
   },
+  whoami: {
+    description: "Informații despre mine",
+    response: `
+/**
+ * @name Ștefan Ionuț Răzvan
+ * @role Dezvoltator Web & Mentor
+ * @education Masterand MVMOD @ Ovidius
+ * @passion Full-Stack Development + Teaching
+ * 
+ * Combin dezvoltarea aplicațiilor moderne
+ * cu pasiunea pentru predare. Ajut elevii
+ * să descopere frumusețea programării și
+ * construiesc soluții web scalabile.
+ */`,
+  },
   skills: {
-    description: "Afiseaza abilitatile tehnice",
+    description: "Afișează abilitățile tehnice",
     response: `
 #include <skills>
 
@@ -177,28 +203,33 @@ class Developer {
 public:
   vector<string> frontend = {
     "React", "Next.js", "TypeScript",
-    "Tailwind CSS", "Framer Motion"
+    "TailwindCSS", "Framer Motion"
   };
   
   vector<string> backend = {
-    "Node.js", "Express", "MongoDB",
-    "PostgreSQL", "REST APIs"
+    "Node.js", "Express", "MongoDB Atlas",
+    "PostgreSQL", "JWT Authentication"
   };
   
-  vector<string> tools = {
-    "Git", "Docker", "VS Code",
-    "Figma", "Linux"
+  vector<string> languages = {
+    "C/C++", "Python", "Java",
+    "JavaScript", "SQL"
+  };
+  
+  vector<string> teaching = {
+    "Matematică (1-12)", "Informatică C/C++",
+    "Algoritmi", "Bacalaureat", "Admitere"
   };
 };`,
   },
   contact: {
-    description: "Informatii de contact",
+    description: "Informații de contact",
     response: `
 struct Contact {
   string email = "stefan.razvan2103@gmail.com";
   string phone = "+40 732 336 734";
-  string github = "github.com/stefan-razvan";
-  string linkedin = "linkedin.com/in/stefan-razvan";
+  string github = "github.com/Razvan0307";
+  string linkedin = "linkedin.com/in/stefan-razvan-411331295";
 };
 
 // Scrie-mi un mesaj! :)`,
@@ -209,35 +240,20 @@ struct Contact {
 Project projects[] = {
   {
     .name = "LogiFleet",
-    .tech = "React, Node.js, MongoDB",
-    .desc = "Fleet Management System"
+    .tech = "React, Node.js, MongoDB, Leaflet",
+    .desc = "Fleet Management Platform"
   },
   {
-    .name = "HSSE Inspector", 
-    .tech = "Next.js, NFC Web API",
-    .desc = "Asset Safety Inspection App"
+    .name = "ECarInfo", 
+    .tech = "Next.js, API Integration",
+    .desc = "Vehicle History Verification"
   }
 };
 
-// Vezi sectiunea Portofoliu pentru detalii!`,
-  },
-  about: {
-    description: "Despre mine",
-    response: `
-/**
- * @author Stefan Ionut Razvan
- * @title Full-Stack Developer
- * @education Masterand Medii Virtuale
- * @experience 5+ ani
- * @passion Web Development & Teaching
- * 
- * Construiesc experiente digitale
- * memorabile si ajut elevii sa
- * descopere frumusetea programarii.
- */`,
+// Vezi secțiunea Portofoliu pentru detalii!`,
   },
   clear: {
-    description: "Curata terminalul",
+    description: "Curăță terminalul",
     response: "CLEAR",
   },
   matrix: {
@@ -245,11 +261,11 @@ Project projects[] = {
     response: "MATRIX",
   },
   get_cv: {
-    description: "Descarca CV-ul",
+    description: "Descarcă CV-ul",
     response: "DOWNLOAD_CV",
   },
   game: {
-    description: "Joaca X si 0",
+    description: "Joacă X și 0",
     response: "START_GAME",
   },
 };
@@ -257,7 +273,10 @@ Project projects[] = {
 // ============================================================================
 // ICON MAPPING
 // ============================================================================
-const iconMap: Record<string, React.ComponentType<{ size?: number; className?: string }>> = {
+const iconMap: Record<
+  string,
+  React.ComponentType<{ size?: number; className?: string }>
+> = {
   Layout: Layout,
   Calculator: Calculator,
   Code2: Code2,
@@ -265,6 +284,9 @@ const iconMap: Record<string, React.ComponentType<{ size?: number; className?: s
   ExternalLink: ExternalLink,
   Mail: Mail,
   Phone: Phone,
+  BookOpen: BookOpen,
+  Briefcase: Briefcase,
+  GraduationCap: GraduationCap,
 };
 
 // ============================================================================
@@ -305,82 +327,92 @@ function TicTacToe({ onClose }: { onClose: () => void }) {
 
   const checkWinner = useCallback((squares: (string | null)[]) => {
     const lines = [
-      [0, 1, 2], [3, 4, 5], [6, 7, 8],
-      [0, 3, 6], [1, 4, 7], [2, 5, 8],
-      [0, 4, 8], [2, 4, 6],
+      [0, 1, 2],
+      [3, 4, 5],
+      [6, 7, 8],
+      [0, 3, 6],
+      [1, 4, 7],
+      [2, 5, 8],
+      [0, 4, 8],
+      [2, 4, 6],
     ];
     for (const [a, b, c] of lines) {
-      if (squares[a] && squares[a] === squares[b] && squares[a] === squares[c]) {
+      if (
+        squares[a] &&
+        squares[a] === squares[b] &&
+        squares[a] === squares[c]
+      ) {
         return squares[a];
       }
     }
     return null;
   }, []);
 
-  const minimax = useCallback((squares: (string | null)[], isMax: boolean): number => {
-    const win = checkWinner(squares);
-    if (win === "O") return 10;
-    if (win === "X") return -10;
-    if (!squares.includes(null)) return 0;
+  const minimax = useCallback(
+    (squares: (string | null)[], isMax: boolean): number => {
+      const win = checkWinner(squares);
+      if (win === "O") return 10;
+      if (win === "X") return -10;
+      if (!squares.includes(null)) return 0;
+      if (isMax) {
+        let best = -Infinity;
+        for (let i = 0; i < 9; i++) {
+          if (!squares[i]) {
+            squares[i] = "O";
+            best = Math.max(best, minimax(squares, false));
+            squares[i] = null;
+          }
+        }
+        return best;
+      } else {
+        let best = Infinity;
+        for (let i = 0; i < 9; i++) {
+          if (!squares[i]) {
+            squares[i] = "X";
+            best = Math.min(best, minimax(squares, true));
+            squares[i] = null;
+          }
+        }
+        return best;
+      }
+    },
+    [checkWinner],
+  );
 
-    if (isMax) {
-      let best = -Infinity;
+  const computerMove = useCallback(
+    (squares: (string | null)[]) => {
+      let bestMove = -1;
+      let bestVal = -Infinity;
       for (let i = 0; i < 9; i++) {
         if (!squares[i]) {
           squares[i] = "O";
-          best = Math.max(best, minimax(squares, false));
+          const moveVal = minimax(squares, false);
           squares[i] = null;
+          if (moveVal > bestVal) {
+            bestVal = moveVal;
+            bestMove = i;
+          }
         }
       }
-      return best;
-    } else {
-      let best = Infinity;
-      for (let i = 0; i < 9; i++) {
-        if (!squares[i]) {
-          squares[i] = "X";
-          best = Math.min(best, minimax(squares, true));
-          squares[i] = null;
-        }
-      }
-      return best;
-    }
-  }, [checkWinner]);
-
-  const computerMove = useCallback((squares: (string | null)[]) => {
-    let bestMove = -1;
-    let bestVal = -Infinity;
-    for (let i = 0; i < 9; i++) {
-      if (!squares[i]) {
-        squares[i] = "O";
-        const moveVal = minimax(squares, false);
-        squares[i] = null;
-        if (moveVal > bestVal) {
-          bestVal = moveVal;
-          bestMove = i;
-        }
-      }
-    }
-    return bestMove;
-  }, [minimax]);
+      return bestMove;
+    },
+    [minimax],
+  );
 
   const handleClick = (i: number) => {
     if (board[i] || winner || !isXNext) return;
-    
     const newBoard = [...board];
     newBoard[i] = "X";
     setBoard(newBoard);
-    
     const win = checkWinner(newBoard);
     if (win) {
       setWinner(win);
       return;
     }
-    
     if (!newBoard.includes(null)) {
       setWinner("draw");
       return;
     }
-    
     setIsXNext(false);
   };
 
@@ -414,7 +446,13 @@ function TicTacToe({ onClose }: { onClose: () => void }) {
   return (
     <div className="text-center">
       <div className="text-emerald-400 mb-1 text-[7px] sm:text-xs">
-        {winner === "X" ? "// Ai castigat!" : winner === "O" ? "// AI castiga!" : winner === "draw" ? "// Remiza!" : `// ${isXNext ? "Tu (X)" : "AI..."}`}
+        {winner === "X"
+          ? "// Ai câștigat! 🎉"
+          : winner === "O"
+            ? "// AI câștigă! 🤖"
+            : winner === "draw"
+              ? "// Remiză! 🤝"
+              : `// ${isXNext ? "Tu (X) — alege o celulă" : "AI calculează..."}`}
       </div>
       <div className="grid grid-cols-3 gap-0.5 w-fit mx-auto mb-1">
         {board.map((cell, i) => (
@@ -423,19 +461,24 @@ function TicTacToe({ onClose }: { onClose: () => void }) {
             onClick={() => handleClick(i)}
             disabled={!!cell || !!winner || !isXNext}
             className={`w-5 h-5 sm:w-8 sm:h-8 text-[10px] sm:text-sm font-bold border border-zinc-600 rounded transition-all
-              ${cell === "X" ? "text-cyan-400" : cell === "O" ? "text-pink-400" : "text-zinc-600"}
-              ${!cell && !winner && isXNext ? "hover:bg-zinc-700 active:bg-zinc-600 cursor-pointer" : ""}
-              ${!cell && !winner && isXNext ? "hover:border-emerald-500" : ""}`}
+              ${cell === "X" ? "text-cyan-400 bg-cyan-500/10" : cell === "O" ? "text-pink-400 bg-pink-500/10" : "text-zinc-600"}
+              ${!cell && !winner && isXNext ? "hover:bg-zinc-700 hover:border-emerald-500 cursor-pointer" : ""}`}
           >
-            {cell || "."}
+            {cell || "·"}
           </button>
         ))}
       </div>
       <div className="flex gap-1 justify-center text-[7px] sm:text-xs">
-        <button onClick={resetGame} className="text-yellow-400 hover:text-yellow-300 active:text-yellow-200 px-1.5 py-0.5 border border-zinc-700 rounded">
+        <button
+          onClick={resetGame}
+          className="text-yellow-400 hover:text-yellow-300 px-1.5 py-0.5 border border-zinc-700 rounded"
+        >
           restart
         </button>
-        <button onClick={onClose} className="text-zinc-500 hover:text-zinc-400 active:text-zinc-300 px-1.5 py-0.5 border border-zinc-700 rounded">
+        <button
+          onClick={onClose}
+          className="text-zinc-500 hover:text-zinc-400 px-1.5 py-0.5 border border-zinc-700 rounded"
+        >
           exit
         </button>
       </div>
@@ -444,11 +487,16 @@ function TicTacToe({ onClose }: { onClose: () => void }) {
 }
 
 // ============================================================================
-// INTERACTIVE TERMINAL COMPONENT
+// INTERACTIVE TERMINAL COMPONENT (din primul cod)
 // ============================================================================
 function InteractiveTerminal({ isMobile }: { isMobile: boolean }) {
-  const [history, setHistory] = useState<Array<{ command: string; response: string | React.ReactNode }>>([
-    { command: "", response: '// Bine ai venit!' }
+  const [history, setHistory] = useState<
+    Array<{ command: string; response: string | React.ReactNode }>
+  >([
+    {
+      command: "",
+      response: '// Bine ai venit! Tastează "help" pentru comenzi.',
+    },
   ]);
   const [currentInput, setCurrentInput] = useState("");
   const [showGame, setShowGame] = useState(false);
@@ -458,7 +506,14 @@ function InteractiveTerminal({ isMobile }: { isMobile: boolean }) {
   const terminalRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const quickCommands = ["help", "skills", "get_cv", "game", "contact", "clear"];
+  const quickCommands = [
+    "help",
+    "skills",
+    "get_cv",
+    "game",
+    "contact",
+    "clear",
+  ];
 
   useEffect(() => {
     if (terminalRef.current) {
@@ -470,16 +525,22 @@ function InteractiveTerminal({ isMobile }: { isMobile: boolean }) {
     if (showMatrix) {
       const chars = "01アイウエオカキクケコサシスセソタチツテトナニヌネノ";
       const interval = setInterval(() => {
-        setMatrixChars(prev => {
-          const newChars = [...prev, chars[Math.floor(Math.random() * chars.length)]];
+        setMatrixChars((prev) => {
+          const newChars = [
+            ...prev,
+            chars[Math.floor(Math.random() * chars.length)],
+          ];
           return newChars.slice(-100);
         });
       }, 50);
-      
+
       const timeout = setTimeout(() => {
         setShowMatrix(false);
         setMatrixChars([]);
-        setHistory(prev => [...prev, { command: "", response: "// Matrix effect ended" }]);
+        setHistory((prev) => [
+          ...prev,
+          { command: "", response: "// Matrix effect ended" },
+        ]);
       }, 3000);
 
       return () => {
@@ -491,7 +552,7 @@ function InteractiveTerminal({ isMobile }: { isMobile: boolean }) {
 
   const executeCommand = (cmd: string) => {
     const trimmedCmd = cmd.trim().toLowerCase();
-    
+
     if (!trimmedCmd) return;
 
     // Hide quick commands when executing on mobile
@@ -499,43 +560,59 @@ function InteractiveTerminal({ isMobile }: { isMobile: boolean }) {
       setShowQuickCommands(false);
     }
 
-    const commandConfig = terminalCommands[trimmedCmd as keyof typeof terminalCommands];
-    
+    const commandConfig =
+      terminalCommands[trimmedCmd as keyof typeof terminalCommands];
+
     if (commandConfig) {
       if (commandConfig.response === "CLEAR") {
-        setHistory([{ command: "", response: '// Terminal cleared' }]);
+        setHistory([{ command: "", response: "// Terminal cleared" }]);
         setShowGame(false);
       } else if (commandConfig.response === "START_GAME") {
         setShowGame(true);
-        setHistory(prev => [...prev, { 
-          command: `> ${cmd}`, 
-          response: "// X si 0 - Tu esti X!" 
-        }]);
+        setHistory((prev) => [
+          ...prev,
+          {
+            command: `> ${cmd}`,
+            response: "// X si 0 - Tu esti X!",
+          },
+        ]);
       } else if (commandConfig.response === "MATRIX") {
         setShowMatrix(true);
-        setHistory(prev => [...prev, { 
-          command: `> ${cmd}`, 
-          response: "// Matrix..." 
-        }]);
+        setHistory((prev) => [
+          ...prev,
+          {
+            command: `> ${cmd}`,
+            response: "// Matrix...",
+          },
+        ]);
       } else if (commandConfig.response === "DOWNLOAD_CV") {
-        setHistory(prev => [...prev, { 
-          command: `> ${cmd}`, 
-          response: "// Descarc CV..." 
-        }]);
+        setHistory((prev) => [
+          ...prev,
+          {
+            command: `> ${cmd}`,
+            response: "// Descarc CV...",
+          },
+        ]);
         window.open(siteConfig.cvUrl, "_blank");
       } else {
-        setHistory(prev => [...prev, { 
-          command: `> ${cmd}`, 
-          response: commandConfig.response 
-        }]);
+        setHistory((prev) => [
+          ...prev,
+          {
+            command: `> ${cmd}`,
+            response: commandConfig.response,
+          },
+        ]);
       }
     } else {
-      setHistory(prev => [...prev, { 
-        command: `> ${cmd}`, 
-        response: `// Error: "${cmd}" not found` 
-      }]);
+      setHistory((prev) => [
+        ...prev,
+        {
+          command: `> ${cmd}`,
+          response: `// Error: "${cmd}" not found`,
+        },
+      ]);
     }
-    
+
     setCurrentInput("");
   };
 
@@ -561,9 +638,21 @@ function InteractiveTerminal({ isMobile }: { isMobile: boolean }) {
         {isMobile && (
           <button
             onClick={() => setShowQuickCommands(!showQuickCommands)}
-            className="ml-auto text-[7px] px-1.5 py-0.5 bg-zinc-800 border border-zinc-600 rounded text-emerald-400"
+            className="ml-auto flex items-center gap-1.5 text-[11px] sm:text-xs px-3 py-1.5 bg-emerald-500/20 border border-emerald-500/50 rounded-full text-emerald-300 font-medium shadow-sm active:scale-95 transition-all"
           >
-            {showQuickCommands ? "ascunde" : "comenzi"}
+            {showQuickCommands ? (
+              <>
+                <X size={12} />
+                <span>Ascunde</span>
+                <span className="text-[10px]">▲</span>
+              </>
+            ) : (
+              <>
+                <Terminal size={12} />
+                <span>Comenzi</span>
+                <span className="text-[10px]">▼</span>
+              </>
+            )}
           </button>
         )}
       </div>
@@ -578,16 +667,18 @@ function InteractiveTerminal({ isMobile }: { isMobile: boolean }) {
       )}
 
       {/* Terminal Content */}
-      <div 
+      <div
         ref={terminalRef}
         className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden text-zinc-300 leading-tight"
-        style={{ WebkitOverflowScrolling: 'touch' }}
+        style={{ WebkitOverflowScrolling: "touch" }}
         onClick={() => !isMobile && inputRef.current?.focus()}
       >
         {history.map((item, i) => (
           <div key={i} className="mb-1 sm:mb-2">
             {item.command && (
-              <div className="text-cyan-400 text-[7px] sm:text-xs">{item.command}</div>
+              <div className="text-cyan-400 text-[7px] sm:text-xs">
+                {item.command}
+              </div>
             )}
             <pre className="text-emerald-400/90 whitespace-pre-wrap text-[6px] sm:text-xs leading-tight">
               {item.response}
@@ -649,7 +740,73 @@ function InteractiveTerminal({ isMobile }: { isMobile: boolean }) {
 }
 
 // ============================================================================
-// MOBILE MENU - Design complet refacut
+// 3D LAPTOP COMPONENT (din primul cod)
+// ============================================================================
+function Laptop3D() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    setIsMobile(window.innerWidth < 768);
+    const handleResize = () => setIsMobile(window.innerWidth < 768);
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
+  useEffect(() => {
+    const handleMouseMove = (e: MouseEvent) => {
+      if (window.innerWidth < 768) return;
+      const x = (e.clientX / window.innerWidth - 0.5) * 20;
+      const y = (e.clientY / window.innerHeight - 0.5) * 20;
+      setMousePos({ x, y });
+    };
+    window.addEventListener("mousemove", handleMouseMove);
+    return () => window.removeEventListener("mousemove", handleMouseMove);
+  }, []);
+
+  const springConfig = { stiffness: 100, damping: 30 };
+  const rotateX = useSpring(mousePos.y, springConfig);
+  const rotateY = useSpring(-mousePos.x, springConfig);
+
+  return (
+    <m.div
+      ref={ref}
+      className="relative w-full max-w-lg mx-auto"
+      style={{ perspective: "1000px", transformStyle: "preserve-3d" }}
+      initial={{ opacity: 0, y: 50 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.8, delay: 0.3 }}
+    >
+      <m.div
+        className="relative"
+        style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
+        animate={{ y: [0, -10, 0] }}
+        transition={{ y: { duration: 4, repeat: Infinity, ease: "easeInOut" } }}
+      >
+        {/* Laptop Screen */}
+        <div className="relative bg-linear-to-b from-zinc-800 to-zinc-900 rounded-t-xl p-2 border border-zinc-700/50">
+          <div className="absolute top-1 left-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-zinc-700" />
+          <div className="bg-zinc-950 rounded-lg overflow-hidden aspect-16/10 relative">
+            <InteractiveTerminal isMobile={isMobile} />
+          </div>
+        </div>
+        {/* Laptop Base */}
+        <div className="relative">
+          <div className="h-3 bg-linear-to-b from-zinc-700 to-zinc-800 rounded-b-sm" />
+          <div className="h-1 bg-zinc-900 rounded-b-xl mx-4" />
+          <div className="h-2 bg-linear-to-b from-zinc-800 to-zinc-900 rounded-b-xl mx-8 flex items-center justify-center">
+            <div className="w-16 h-1 bg-zinc-700/50 rounded-full" />
+          </div>
+        </div>
+        <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 w-4/5 h-4 bg-foreground/5 blur-xl rounded-full" />
+      </m.div>
+    </m.div>
+  );
+}
+
+// ============================================================================
+// MOBILE MENU
 // ============================================================================
 function MobileMenu({
   isOpen,
@@ -674,7 +831,6 @@ function MobileMenu({
       transition: { staggerChildren: 0.05, delayChildren: 0.15 },
     },
   };
-
   const itemVariants = {
     closed: { x: -30, opacity: 0 },
     open: { x: 0, opacity: 1 },
@@ -684,9 +840,7 @@ function MobileMenu({
     onClose();
     setTimeout(() => {
       const element = document.querySelector(href);
-      if (element) {
-        element.scrollIntoView({ behavior: "smooth" });
-      }
+      if (element) element.scrollIntoView({ behavior: "smooth" });
     }, 150);
   };
 
@@ -700,7 +854,6 @@ function MobileMenu({
           transition={{ duration: 0.3 }}
           className="fixed inset-0 z-50"
         >
-          {/* Animated background with gradient */}
           <m.div
             initial={{ scale: 0, borderRadius: "100%" }}
             animate={{ scale: 1, borderRadius: "0%" }}
@@ -708,8 +861,6 @@ function MobileMenu({
             transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
             className="absolute inset-0 bg-linear-to-br from-background via-background to-secondary/50 origin-top-right"
           />
-
-          {/* Decorative elements */}
           <div className="absolute inset-0 overflow-hidden pointer-events-none">
             <m.div
               initial={{ opacity: 0 }}
@@ -725,10 +876,7 @@ function MobileMenu({
               className="absolute bottom-20 -left-20 w-60 h-60 bg-blue-500/10 rounded-full blur-3xl"
             />
           </div>
-
-          {/* Content */}
           <div className="relative h-full flex flex-col">
-            {/* Header with close & theme */}
             <div className="flex items-center justify-between p-5">
               <m.span
                 initial={{ opacity: 0, x: -20 }}
@@ -737,9 +885,7 @@ function MobileMenu({
               >
                 SR<span className="text-emerald-500">.</span>
               </m.span>
-
               <div className="flex items-center gap-2">
-                {/* Theme toggle in menu */}
                 <m.button
                   initial={{ opacity: 0, scale: 0.5 }}
                   animate={{ opacity: 1, scale: 1 }}
@@ -750,8 +896,6 @@ function MobileMenu({
                 >
                   {theme === "dark" ? <Sun size={20} /> : <Moon size={20} />}
                 </m.button>
-
-                {/* Close button */}
                 <m.button
                   initial={{ opacity: 0, rotate: -90, scale: 0.5 }}
                   animate={{ opacity: 1, rotate: 0, scale: 1 }}
@@ -764,8 +908,6 @@ function MobileMenu({
                 </m.button>
               </div>
             </div>
-
-            {/* Navigation */}
             <m.nav
               variants={menuVariants}
               initial="closed"
@@ -797,7 +939,6 @@ function MobileMenu({
                       <ChevronRight size={20} />
                     </m.div>
                   </div>
-                  {/* Animated underline */}
                   <m.div
                     className="absolute bottom-3 left-10 right-0 h-px bg-linear-to-r from-border to-transparent"
                     initial={{ scaleX: 0 }}
@@ -807,8 +948,6 @@ function MobileMenu({
                 </m.button>
               ))}
             </m.nav>
-
-            {/* Footer with CTA and social */}
             <m.div
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
@@ -824,9 +963,8 @@ function MobileMenu({
                 whileTap={{ scale: 0.98 }}
               >
                 <Mail size={20} />
-                Contacteaza-ma
+                Contactează-mă
               </m.button>
-
               <div className="flex items-center justify-center gap-4">
                 <a
                   href={siteConfig.social.github}
@@ -907,11 +1045,7 @@ function Navbar({
   }, []);
 
   useEffect(() => {
-    if (mobileMenuOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
+    document.body.style.overflow = mobileMenuOpen ? "hidden" : "";
     return () => {
       document.body.style.overflow = "";
     };
@@ -923,15 +1057,10 @@ function Navbar({
         initial={{ y: -100 }}
         animate={{ y: 0 }}
         transition={{ duration: 0.5 }}
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-          isScrolled
-            ? "bg-background/80 backdrop-blur-lg border-b border-border shadow-sm"
-            : "bg-transparent"
-        }`}
+        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${isScrolled ? "bg-background/80 backdrop-blur-lg border-b border-border shadow-sm" : "bg-transparent"}`}
       >
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="flex items-center justify-between h-16 md:h-20">
-            {/* Logo */}
             <m.a
               href="#hero"
               className="relative text-xl md:text-2xl font-bold text-foreground"
@@ -939,18 +1068,12 @@ function Navbar({
             >
               SR<span className="text-emerald-500">.</span>
             </m.a>
-
-            {/* Desktop Menu */}
             <div className="hidden md:flex items-center gap-1">
               {siteConfig.navLinks.map((link) => (
                 <a
                   key={link.href}
                   href={link.href}
-                  className={`relative px-4 py-2 text-sm transition-colors ${
-                    activeSection === link.href
-                      ? "text-foreground"
-                      : "text-muted-foreground hover:text-foreground"
-                  }`}
+                  className={`relative px-4 py-2 text-sm transition-colors ${activeSection === link.href ? "text-foreground" : "text-muted-foreground hover:text-foreground"}`}
                 >
                   {activeSection === link.href && (
                     <m.span
@@ -967,8 +1090,6 @@ function Navbar({
                 </a>
               ))}
             </div>
-
-            {/* Desktop Actions */}
             <div className="hidden md:flex items-center gap-3">
               <m.button
                 onClick={toggleTheme}
@@ -999,19 +1120,15 @@ function Navbar({
                   )}
                 </AnimatePresence>
               </m.button>
-
               <m.button
                 onClick={onContactClick}
                 className="px-5 py-2.5 bg-foreground text-background rounded-full text-sm font-medium hover:opacity-90 transition-opacity flex items-center gap-2"
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
               >
-                Contact
-                <ArrowRight size={16} />
+                Contact <ArrowRight size={16} />
               </m.button>
             </div>
-
-            {/* Mobile Menu Button - Redesigned */}
             <m.button
               onClick={() => setMobileMenuOpen(true)}
               className="md:hidden w-11 h-11 rounded-xl bg-secondary/80 flex items-center justify-center"
@@ -1023,7 +1140,6 @@ function Navbar({
           </div>
         </div>
       </m.nav>
-
       <MobileMenu
         isOpen={mobileMenuOpen}
         onClose={() => setMobileMenuOpen(false)}
@@ -1036,72 +1152,6 @@ function Navbar({
 }
 
 // ============================================================================
-// 3D LAPTOP COMPONENT WITH INTERACTIVE TERMINAL
-// ============================================================================
-function Laptop3D() {
-  const ref = useRef<HTMLDivElement>(null);
-  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
-  const [isMobile, setIsMobile] = useState(false);
-
-  useEffect(() => {
-    setIsMobile(window.innerWidth < 768);
-    const handleResize = () => setIsMobile(window.innerWidth < 768);
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
-
-  useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => {
-      if (window.innerWidth < 768) return;
-      const x = (e.clientX / window.innerWidth - 0.5) * 20;
-      const y = (e.clientY / window.innerHeight - 0.5) * 20;
-      setMousePos({ x, y });
-    };
-    window.addEventListener("mousemove", handleMouseMove);
-    return () => window.removeEventListener("mousemove", handleMouseMove);
-  }, []);
-
-  const springConfig = { stiffness: 100, damping: 30 };
-  const rotateX = useSpring(mousePos.y, springConfig);
-  const rotateY = useSpring(-mousePos.x, springConfig);
-
-  return (
-    <m.div
-      ref={ref}
-      className="relative w-full max-w-lg mx-auto"
-      style={{ perspective: "1000px", transformStyle: "preserve-3d" }}
-      initial={{ opacity: 0, y: 50 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.8, delay: 0.3 }}
-    >
-      <m.div
-        className="relative"
-        style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
-        animate={{ y: [0, -10, 0] }}
-        transition={{ y: { duration: 4, repeat: Infinity, ease: "easeInOut" } }}
-      >
-        {/* Laptop Screen */}
-        <div className="relative bg-linear-to-b from-zinc-800 to-zinc-900 rounded-t-xl p-2 border border-zinc-700/50">
-          <div className="absolute top-1 left-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-zinc-700" />
-          <div className="bg-zinc-950 rounded-lg overflow-hidden aspect-16/10 relative">
-            <InteractiveTerminal isMobile={isMobile} />
-          </div>
-        </div>
-        {/* Laptop Base */}
-        <div className="relative">
-          <div className="h-3 bg-linear-to-b from-zinc-700 to-zinc-800 rounded-b-sm" />
-          <div className="h-1 bg-zinc-900 rounded-b-xl mx-4" />
-          <div className="h-2 bg-linear-to-b from-zinc-800 to-zinc-900 rounded-b-xl mx-8 flex items-center justify-center">
-            <div className="w-16 h-1 bg-zinc-700/50 rounded-full" />
-          </div>
-        </div>
-        <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 w-4/5 h-4 bg-foreground/5 blur-xl rounded-full" />
-      </m.div>
-    </m.div>
-  );
-}
-
-// ============================================================================
 // HERO SECTION
 // ============================================================================
 function HeroSection({ onContactClick }: { onContactClick: () => void }) {
@@ -1110,59 +1160,38 @@ function HeroSection({ onContactClick }: { onContactClick: () => void }) {
       id="hero"
       className="min-h-screen flex items-center justify-center pt-16 pb-20 md:pb-8 px-4 relative overflow-hidden"
     >
-      {/* Modern Background - Light Theme */}
       <div className="absolute inset-0 dark:hidden">
-        {/* Clean gradient base */}
-        <div className="absolute inset-0 bg-gradient-to-br from-slate-50 via-white to-slate-100" />
-        {/* Subtle grid pattern */}
-        <div className="absolute inset-0 bg-[linear-gradient(rgba(148,163,184,0.1)_1px,transparent_1px),linear-gradient(90deg,rgba(148,163,184,0.1)_1px,transparent_1px)] bg-[size:40px_40px]" />
-        {/* Soft accent shapes */}
-        <div className="absolute top-20 right-1/4 w-[400px] h-[400px] bg-gradient-to-br from-blue-100/60 to-indigo-100/40 rounded-full blur-3xl" />
-        <div className="absolute bottom-0 left-0 w-[500px] h-[350px] bg-gradient-to-tr from-slate-200/50 to-blue-50/30 rounded-full blur-3xl" />
-        {/* Edge fade */}
+        <div className="absolute inset-0 bg-linear-to-br from-slate-50 via-white to-slate-100" />
+        <div className="absolute inset-0 bg-[linear-gradient(rgba(148,163,184,0.1)_1px,transparent_1px),linear-gradient(90deg,rgba(148,163,184,0.1)_1px,transparent_1px)] bg-size-[40px_40px]" />
+        <div className="absolute top-20 right-1/4 w-100 h-100 bg-linear-to-br from-blue-100/60 to-indigo-100/40 rounded-full blur-3xl" />
+        <div className="absolute bottom-0 left-0 w-125 h-87.5 bg-linear-to-tr from-slate-200/50 to-blue-50/30 rounded-full blur-3xl" />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_0%,var(--background)_80%)]" />
       </div>
-
-      {/* Modern Background - Dark Theme */}
       <div className="absolute inset-0 hidden dark:block">
-        {/* Base gradient */}
-        <div className="absolute inset-0 bg-gradient-to-br from-zinc-950 via-zinc-900 to-zinc-950" />
-        {/* Grid pattern */}
-        <div className="absolute inset-0 bg-[linear-gradient(rgba(16,185,129,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(16,185,129,0.03)_1px,transparent_1px)] bg-[size:60px_60px]" />
-        {/* Radial gradient */}
+        <div className="absolute inset-0 bg-linear-to-br from-zinc-950 via-zinc-900 to-zinc-950" />
+        <div className="absolute inset-0 bg-[linear-gradient(rgba(16,185,129,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(16,185,129,0.03)_1px,transparent_1px)] bg-size-[60px_60px]" />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_0%,var(--background)_70%)]" />
-        {/* Animated blobs */}
-        <m.div 
+        <m.div
           className="absolute top-1/4 left-1/4 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl"
-          animate={{ 
-            scale: [1, 1.2, 1],
-            x: [0, 50, 0],
-            y: [0, 30, 0],
-          }}
+          animate={{ scale: [1, 1.2, 1], x: [0, 50, 0], y: [0, 30, 0] }}
           transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
         />
-        <m.div 
+        <m.div
           className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl"
-          animate={{ 
-            scale: [1.2, 1, 1.2],
-            x: [0, -50, 0],
-            y: [0, -30, 0],
+          animate={{ scale: [1.2, 1, 1.2], x: [0, -50, 0], y: [0, -30, 0] }}
+          transition={{
+            duration: 8,
+            repeat: Infinity,
+            ease: "easeInOut",
+            delay: 1,
           }}
-          transition={{ duration: 8, repeat: Infinity, ease: "easeInOut", delay: 1 }}
         />
-        {/* Floating particles */}
         {[...Array(15)].map((_, i) => (
           <m.div
             key={i}
             className="absolute w-1 h-1 bg-emerald-500/30 rounded-full"
-            style={{
-              left: `${10 + (i * 6)}%`,
-              top: `${15 + (i * 5)}%`,
-            }}
-            animate={{
-              y: [0, -30, 0],
-              opacity: [0.3, 0.8, 0.3],
-            }}
+            style={{ left: `${10 + i * 6}%`, top: `${15 + i * 5}%` }}
+            animate={{ y: [0, -30, 0], opacity: [0.3, 0.8, 0.3] }}
             transition={{
               duration: 3 + (i % 3),
               repeat: Infinity,
@@ -1185,9 +1214,8 @@ function HeroSection({ onContactClick }: { onContactClick: () => void }) {
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 dark:bg-emerald-400 opacity-75" />
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-blue-500 dark:bg-emerald-500" />
               </span>
-              Disponibil pentru proiecte
+              Disponibil pentru proiecte și meditații
             </m.div>
-
             <m.h1
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -1196,7 +1224,6 @@ function HeroSection({ onContactClick }: { onContactClick: () => void }) {
             >
               {siteConfig.name}
             </m.h1>
-
             <m.p
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -1205,7 +1232,6 @@ function HeroSection({ onContactClick }: { onContactClick: () => void }) {
             >
               {siteConfig.title}
             </m.p>
-
             <m.p
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -1213,8 +1239,9 @@ function HeroSection({ onContactClick }: { onContactClick: () => void }) {
               className="text-lg text-muted-foreground/70 mb-8"
             >
               {siteConfig.subtitle}
+              <br />
+              <span className="text-sm">{siteConfig.university}</span>
             </m.p>
-
             <m.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -1227,21 +1254,17 @@ function HeroSection({ onContactClick }: { onContactClick: () => void }) {
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
               >
-                <Mail size={18} />
-                Contacteaza-ma
+                <Mail size={18} /> Contactează-mă
               </m.button>
-
               <m.a
                 href="#projects"
                 className="px-6 py-3 border border-border rounded-full font-medium hover:bg-secondary transition-colors flex items-center gap-2"
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
               >
-                Vezi Proiecte
-                <ExternalLink size={18} />
+                Vezi Proiecte <ExternalLink size={18} />
               </m.a>
             </m.div>
-
             <m.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -1270,11 +1293,9 @@ function HeroSection({ onContactClick }: { onContactClick: () => void }) {
               </m.a>
             </m.div>
           </div>
-
           <Laptop3D />
         </div>
 
-        {/* Scroll indicator - moved below laptop on mobile */}
         <m.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -1285,12 +1306,10 @@ function HeroSection({ onContactClick }: { onContactClick: () => void }) {
             onClick={() => {
               const aboutSection = document.getElementById("about");
               if (aboutSection) {
-                const navbarHeight = 80;
-                const extraOffset = 40;
                 const elementPosition =
                   aboutSection.getBoundingClientRect().top + window.scrollY;
                 window.scrollTo({
-                  top: elementPosition - navbarHeight - extraOffset,
+                  top: elementPosition - 120,
                   behavior: "smooth",
                 });
               }
@@ -1341,7 +1360,6 @@ function AnimatedImage({
     mouseX.set(0);
     mouseY.set(0);
   };
-
   const rotateX = useSpring(mouseY, { stiffness: 150, damping: 20 });
   const rotateY = useSpring(mouseX, { stiffness: 150, damping: 20 });
 
@@ -1362,7 +1380,6 @@ function AnimatedImage({
         {!isLoaded && !hasError && (
           <div className="absolute inset-0 bg-linear-to-r from-secondary via-secondary/50 to-secondary animate-pulse" />
         )}
-
         {hasError && (
           <div className="absolute inset-0 bg-linear-to-br from-zinc-700 to-zinc-900 flex items-center justify-center">
             <span className="text-4xl md:text-6xl font-bold text-zinc-500">
@@ -1370,7 +1387,6 @@ function AnimatedImage({
             </span>
           </div>
         )}
-
         {!hasError && (
           <Image
             src={src}
@@ -1382,7 +1398,6 @@ function AnimatedImage({
             sizes="(max-width: 768px) 100vw, 50vw"
           />
         )}
-
         <m.div
           className="absolute inset-0 bg-linear-to-tr from-transparent via-white/10 to-transparent opacity-0"
           whileHover={{ opacity: 1, x: ["100%", "-100%"] }}
@@ -1394,7 +1409,7 @@ function AnimatedImage({
 }
 
 // ============================================================================
-// ABOUT SECTION
+// ABOUT SECTION — REDESIGNED STATS
 // ============================================================================
 function AboutSection() {
   const ref = useRef<HTMLDivElement>(null);
@@ -1402,10 +1417,18 @@ function AboutSection() {
     target: ref,
     offset: ["start end", "end start"],
   });
-
   const y = useTransform(scrollYProgress, [0, 1], [100, -100]);
   const scale = useTransform(scrollYProgress, [0, 0.5, 1], [0.8, 1, 0.8]);
   const rotate = useTransform(scrollYProgress, [0, 1], [-5, 5]);
+
+  const statIconMap: Record<
+    string,
+    React.ComponentType<{ size?: number; className?: string }>
+  > = {
+    Briefcase,
+    Code2,
+    GraduationCap,
+  };
 
   return (
     <section
@@ -1413,13 +1436,10 @@ function AboutSection() {
       ref={ref}
       className="py-24 px-4 relative overflow-hidden"
     >
-      {/* Light theme background */}
       <div className="absolute inset-0 dark:hidden">
-        <div className="absolute top-1/2 left-0 w-64 h-64 bg-gradient-to-r from-blue-100/40 to-indigo-100/20 rounded-full blur-3xl -translate-y-1/2" />
-        <div className="absolute bottom-0 right-1/4 w-56 h-56 bg-gradient-to-l from-slate-200/40 to-slate-100/20 rounded-full blur-3xl" />
+        <div className="absolute top-1/2 left-0 w-64 h-64 bg-linear-to-r from-blue-100/40 to-indigo-100/20 rounded-full blur-3xl -translate-y-1/2" />
+        <div className="absolute bottom-0 right-1/4 w-56 h-56 bg-linear-to-l from-slate-200/40 to-slate-100/20 rounded-full blur-3xl" />
       </div>
-      
-      {/* Dark theme background */}
       <div className="absolute inset-0 hidden dark:block">
         <div className="absolute top-1/2 left-0 w-72 h-72 bg-emerald-500/5 rounded-full blur-3xl -translate-y-1/2" />
       </div>
@@ -1442,6 +1462,7 @@ function AboutSection() {
         </m.div>
 
         <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+          {/* Photo */}
           <m.div style={{ y }} className="relative order-2 lg:order-1">
             <m.div
               style={{ scale, rotate }}
@@ -1452,12 +1473,11 @@ function AboutSection() {
                 animate={{ rotate: [0, 2, 0, -2, 0] }}
                 transition={{ duration: 10, repeat: Infinity }}
               />
-
               <div className="relative h-full rounded-2xl overflow-hidden border border-border shadow-2xl">
                 <AnimatedImage
                   src={siteConfig.profileImage}
                   alt={siteConfig.name}
-                  fallbackText="SR"
+                  fallbackText="ȘR"
                   className="w-full h-full object-cover"
                 />
                 <div className="absolute inset-0 bg-linear-to-t from-background/80 via-transparent to-transparent" />
@@ -1470,11 +1490,10 @@ function AboutSection() {
                 >
                   <div className="flex items-center gap-2 text-sm text-white/80">
                     <Code2 size={16} />
-                    <span>Full-Stack Developer</span>
+                    <span>Full-Stack Developer & Mentor</span>
                   </div>
                 </m.div>
               </div>
-
               <m.div
                 className="absolute -top-6 -right-6 w-24 h-24 bg-linear-to-br from-emerald-500/20 to-blue-500/20 rounded-2xl border border-white/10 backdrop-blur-sm flex items-center justify-center"
                 animate={{ y: [0, -10, 0], rotate: [0, 5, 0] }}
@@ -1482,7 +1501,6 @@ function AboutSection() {
               >
                 <Code2 size={32} className="text-emerald-500" />
               </m.div>
-
               <m.div
                 className="absolute -bottom-4 -left-4 w-20 h-20 bg-linear-to-br from-blue-500/20 to-cyan-500/20 rounded-full border border-white/10 backdrop-blur-sm flex items-center justify-center"
                 animate={{ y: [0, 10, 0], rotate: [0, -5, 0] }}
@@ -1493,52 +1511,67 @@ function AboutSection() {
             </m.div>
           </m.div>
 
+          {/* Content */}
           <div className="order-1 lg:order-2">
             <m.p
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.5 }}
-              className="text-lg text-muted-foreground leading-relaxed mb-8"
+              className="text-lg text-muted-foreground leading-relaxed mb-10"
             >
               {siteConfig.about.description}
             </m.p>
 
-            <div className="grid grid-cols-2 gap-4">
-              {siteConfig.about.stats.map((stat, index) => (
-                <m.div
-                  key={stat.label}
-                  initial={{ opacity: 0, y: 20, scale: 0.9 }}
-                  whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.4, delay: index * 0.1 }}
-                  whileHover={{ y: -5, scale: 1.02 }}
-                  className="p-5 bg-linear-to-br from-secondary/80 to-secondary/40 rounded-2xl border border-border hover:border-emerald-500/30 transition-colors"
-                >
-                  <m.div className="text-3xl sm:text-4xl font-bold text-foreground mb-1">
-                    {stat.value}
+            {/* Stats — redesigned: 3 cards horizontal with icons */}
+            <div className="grid grid-cols-3 gap-3 mb-8">
+              {siteConfig.about.stats.map((stat, index) => {
+                const StatIcon = statIconMap[stat.icon] || Briefcase;
+                return (
+                  <m.div
+                    key={stat.label}
+                    initial={{ opacity: 0, y: 20, scale: 0.9 }}
+                    whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.4, delay: index * 0.1 }}
+                    whileHover={{ y: -5, scale: 1.03 }}
+                    className="group relative p-4 bg-linear-to-br from-secondary/80 to-secondary/40 rounded-2xl border border-border hover:border-emerald-500/30 transition-all text-center overflow-hidden"
+                  >
+                    {/* Subtle glow on hover */}
+                    <m.div className="absolute inset-0 bg-emerald-500/5 opacity-0 group-hover:opacity-100 transition-opacity rounded-2xl" />
+                    <div className="relative">
+                      <div className="w-8 h-8 mx-auto mb-2 bg-emerald-500/10 rounded-lg flex items-center justify-center">
+                        <StatIcon size={16} className="text-emerald-500" />
+                      </div>
+                      <div className="text-2xl sm:text-3xl font-bold text-foreground mb-0.5">
+                        {stat.value}
+                      </div>
+                      <div className="text-xs text-muted-foreground leading-tight">
+                        {stat.label}
+                      </div>
+                    </div>
                   </m.div>
-                  <div className="text-sm text-muted-foreground">
-                    {stat.label}
-                  </div>
-                </m.div>
-              ))}
+                );
+              })}
             </div>
 
+            {/* Tech tags */}
             <m.div
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: 0.5 }}
-              className="mt-8 flex flex-wrap gap-2"
+              className="flex flex-wrap gap-2"
             >
               {[
                 "React",
                 "Next.js",
                 "TypeScript",
                 "Node.js",
-                "Three.js",
-                "Tailwind",
+                "MongoDB",
+                "TailwindCSS",
+                "C/C++",
+                "Python",
               ].map((tech, i) => (
                 <m.span
                   key={tech}
@@ -1561,9 +1594,8 @@ function AboutSection() {
 }
 
 // ============================================================================
-// SERVICE CARD - Enhanced with more animations
+// SERVICE CARD
 // ============================================================================
-
 function ServiceCard({
   service,
   index,
@@ -1588,65 +1620,26 @@ function ServiceCard({
       className="group relative"
       style={{ perspective: "1000px" }}
     >
-      {/* Animated glow effect */}
-      <m.div 
+      <m.div
         className="absolute -inset-1 bg-linear-to-br from-emerald-500/30 via-blue-500/20 to-cyan-500/30 rounded-3xl blur-xl"
-        animate={{
-          opacity: isHovered ? 0.8 : 0,
-          scale: isHovered ? 1.05 : 1,
-        }}
+        animate={{ opacity: isHovered ? 0.8 : 0, scale: isHovered ? 1.05 : 1 }}
         transition={{ duration: 0.3 }}
       />
-
-      {/* Floating particles on hover */}
-      <AnimatePresence>
-        {isHovered && (
-          <>
-            {[...Array(6)].map((_, i) => (
-              <m.div
-                key={i}
-                className="absolute w-2 h-2 bg-emerald-500/50 rounded-full"
-                initial={{ 
-                  opacity: 0, 
-                  x: "50%", 
-                  y: "50%",
-                  scale: 0
-                }}
-                animate={{ 
-                  opacity: [0, 1, 0],
-                  x: `${50 + (Math.random() - 0.5) * 100}%`,
-                  y: `${50 + (Math.random() - 0.5) * 100}%`,
-                  scale: [0, 1, 0]
-                }}
-                exit={{ opacity: 0, scale: 0 }}
-                transition={{ 
-                  duration: 1.5,
-                  delay: i * 0.1,
-                  repeat: Infinity,
-                }}
-              />
-            ))}
-          </>
-        )}
-      </AnimatePresence>
-
       <m.div
         className="relative bg-card rounded-3xl border border-border hover:border-blue-500/50 dark:hover:border-emerald-500/50 transition-all duration-300 overflow-hidden shadow-sm hover:shadow-lg dark:shadow-none"
         layout
-        animate={{
-          rotateY: isHovered ? 2 : 0,
-          rotateX: isHovered ? -2 : 0,
-        }}
+        animate={{ rotateY: isHovered ? 2 : 0, rotateX: isHovered ? -2 : 0 }}
         transition={{ type: "spring", stiffness: 300, damping: 20 }}
       >
-        {/* Shimmer effect */}
         <m.div
           className="absolute inset-0 bg-linear-to-r from-transparent via-white/5 to-transparent -translate-x-full"
           animate={isHovered ? { x: ["0%", "200%"] } : {}}
-          transition={{ duration: 1, repeat: isHovered ? Infinity : 0, repeatDelay: 0.5 }}
+          transition={{
+            duration: 1,
+            repeat: isHovered ? Infinity : 0,
+            repeatDelay: 0.5,
+          }}
         />
-
-        {/* Main content */}
         <div className="p-8 relative">
           <m.div
             className="w-16 h-16 bg-linear-to-br from-emerald-500/20 to-blue-500/20 rounded-2xl flex items-center justify-center mb-6 relative"
@@ -1656,9 +1649,8 @@ function ServiceCard({
             }}
             transition={{ duration: 0.5 }}
           >
-            {/* Icon glow */}
             <m.div
-                    className="absolute inset-0 bg-blue-500/30 dark:bg-emerald-500/30 rounded-2xl blur-lg"
+              className="absolute inset-0 bg-blue-500/30 dark:bg-emerald-500/30 rounded-2xl blur-lg"
               animate={{ opacity: isHovered ? 1 : 0 }}
             />
             <Icon
@@ -1666,8 +1658,7 @@ function ServiceCard({
               className="text-emerald-600 dark:text-emerald-400 relative z-10"
             />
           </m.div>
-
-          <m.h3 
+          <m.h3
             className="text-2xl font-bold text-foreground mb-3"
             animate={{ x: isHovered ? 5 : 0 }}
           >
@@ -1676,27 +1667,26 @@ function ServiceCard({
           <p className="text-muted-foreground mb-6">
             {service.shortDescription}
           </p>
-
-          {/* Expand button with arrow animation */}
           <m.button
             onClick={() => setIsExpanded(!isExpanded)}
             className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 font-medium"
             whileHover={{ x: 5 }}
           >
-            {isExpanded ? "Vezi mai putin" : "Vezi detalii"}
-            <m.span 
-              animate={{ 
+            {isExpanded ? "Vezi mai puțin" : "Vezi detalii"}
+            <m.span
+              animate={{
                 rotate: isExpanded ? 90 : 0,
-                x: isHovered && !isExpanded ? [0, 3, 0] : 0 
+                x: isHovered && !isExpanded ? [0, 3, 0] : 0,
               }}
-              transition={{ duration: 0.3, x: { duration: 0.5, repeat: Infinity } }}
+              transition={{
+                duration: 0.3,
+                x: { duration: 0.5, repeat: Infinity },
+              }}
             >
               <ChevronRight size={18} />
             </m.span>
           </m.button>
         </div>
-
-        {/* Expandable details */}
         <AnimatePresence>
           {isExpanded && (
             <m.div
@@ -1707,7 +1697,7 @@ function ServiceCard({
               className="overflow-hidden"
             >
               <div className="px-8 pb-8 border-t border-border pt-6">
-                <m.p 
+                <m.p
                   className="text-muted-foreground mb-6"
                   initial={{ y: 20, opacity: 0 }}
                   animate={{ y: 0, opacity: 1 }}
@@ -1715,8 +1705,6 @@ function ServiceCard({
                 >
                   {service.fullDescription}
                 </m.p>
-
-                {/* Features list with staggered animation */}
                 <div className="space-y-3 mb-6">
                   {service.features.map((feature, i) => (
                     <m.div
@@ -1741,9 +1729,7 @@ function ServiceCard({
                     </m.div>
                   ))}
                 </div>
-
-                {/* Pricing with pulse effect */}
-                <m.div 
+                <m.div
                   className="flex items-center gap-2 mb-6 p-4 bg-blue-500/10 dark:bg-emerald-500/10 rounded-xl relative overflow-hidden"
                   initial={{ scale: 0.95, opacity: 0 }}
                   animate={{ scale: 1, opacity: 1 }}
@@ -1759,8 +1745,6 @@ function ServiceCard({
                     {service.pricing}
                   </span>
                 </m.div>
-
-                {/* CTA with enhanced hover */}
                 <m.button
                   onClick={onContactClick}
                   className="w-full py-4 bg-linear-to-r from-emerald-500 to-emerald-600 text-white rounded-xl font-semibold flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/25 relative overflow-hidden"
@@ -1773,7 +1757,11 @@ function ServiceCard({
                   <m.div
                     className="absolute inset-0 bg-linear-to-r from-transparent via-white/20 to-transparent"
                     animate={{ x: ["-100%", "200%"] }}
-                    transition={{ duration: 2, repeat: Infinity, repeatDelay: 1 }}
+                    transition={{
+                      duration: 2,
+                      repeat: Infinity,
+                      repeatDelay: 1,
+                    }}
                   />
                   <span className="relative z-10">{service.cta}</span>
                   <m.span
@@ -1798,26 +1786,18 @@ function ServiceCard({
 // ============================================================================
 function ServicesSection({ onContactClick }: { onContactClick: () => void }) {
   return (
-    <section
-      id="services"
-      className="py-24 px-4 relative overflow-hidden"
-    >
-      {/* Light theme background */}
+    <section id="services" className="py-24 px-4 relative overflow-hidden">
       <div className="absolute inset-0 dark:hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-slate-100/80 via-white to-slate-50" />
-        <div className="absolute inset-0 bg-[linear-gradient(rgba(148,163,184,0.08)_1px,transparent_1px),linear-gradient(90deg,rgba(148,163,184,0.08)_1px,transparent_1px)] bg-[size:40px_40px]" />
-        <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-gradient-to-bl from-blue-100/40 to-transparent rounded-full blur-3xl" />
-        <div className="absolute bottom-0 left-0 w-[350px] h-[350px] bg-gradient-to-tr from-slate-200/50 to-transparent rounded-full blur-3xl" />
+        <div className="absolute inset-0 bg-linear-to-br from-slate-100/80 via-white to-slate-50" />
+        <div className="absolute inset-0 bg-[linear-gradient(rgba(148,163,184,0.08)_1px,transparent_1px),linear-gradient(90deg,rgba(148,163,184,0.08)_1px,transparent_1px)] bg-size-[40px_40px]" />
+        <div className="absolute top-0 right-0 w-100 h-100 bg-linear-to-bl from-blue-100/40 to-transparent rounded-full blur-3xl" />
+        <div className="absolute bottom-0 left-0 w-87.5 h-87.5 bg-linear-to-tr from-slate-200/50 to-transparent rounded-full blur-3xl" />
       </div>
-      
-      {/* Dark theme background */}
       <div className="absolute inset-0 hidden dark:block">
         <div className="absolute inset-0 bg-secondary/30" />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(16,185,129,0.1),transparent_50%)]" />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,rgba(59,130,246,0.1),transparent_50%)]" />
       </div>
-      
-      {/* Animated background elements */}
       <m.div
         className="absolute top-20 right-20 w-64 h-64 border border-emerald-500/10 rounded-full"
         animate={{ rotate: 360 }}
@@ -1837,7 +1817,7 @@ function ServicesSection({ onContactClick }: { onContactClick: () => void }) {
           transition={{ duration: 0.6 }}
           className="text-center mb-16"
         >
-          <m.span 
+          <m.span
             className="text-sm font-mono text-emerald-600 dark:text-emerald-400 mb-4 block"
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -1845,7 +1825,7 @@ function ServicesSection({ onContactClick }: { onContactClick: () => void }) {
           >
             02. SERVICII
           </m.span>
-          <m.h2 
+          <m.h2
             className="text-3xl sm:text-4xl font-bold text-foreground mb-4"
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -1854,22 +1834,22 @@ function ServicesSection({ onContactClick }: { onContactClick: () => void }) {
           >
             Ce ofer?
           </m.h2>
-          <m.div 
+          <m.div
             className="w-20 h-1 bg-linear-to-r from-emerald-500 to-blue-500 mx-auto rounded-full"
             initial={{ scaleX: 0 }}
             whileInView={{ scaleX: 1 }}
             viewport={{ once: true }}
             transition={{ delay: 0.2, duration: 0.5 }}
           />
-          <m.p 
+          <m.p
             className="mt-4 text-muted-foreground max-w-2xl mx-auto"
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.3 }}
           >
-            Servicii personalizate pentru a te ajuta sa inveti programare sau
-            sa-ti construiesti prezenta online
+            Servicii personalizate pentru a te ajuta să înveți programare sau
+            să-ți construiești prezența online
           </m.p>
         </m.div>
 
@@ -1884,7 +1864,7 @@ function ServicesSection({ onContactClick }: { onContactClick: () => void }) {
           ))}
         </div>
 
-        {/* Additional info with animations */}
+        {/* Fixed Romanian labels */}
         <m.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -1894,18 +1874,18 @@ function ServicesSection({ onContactClick }: { onContactClick: () => void }) {
         >
           <div className="inline-flex items-center gap-6 flex-wrap justify-center text-sm text-muted-foreground">
             {[
-              { icon: Users, text: "Sesiuni 1-on-1" },
+              { icon: Users, text: "Ședințe individuale" },
               { icon: Clock, text: "Program flexibil" },
-              { icon: CheckCircle2, text: "Garantie satisfactie" },
+              { icon: CheckCircle2, text: "Satisfacție garantată" },
             ].map((item, i) => (
-              <m.div 
+              <m.div
                 key={item.text}
                 className="flex items-center gap-2"
                 initial={{ opacity: 0, y: 10 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: 0.5 + i * 0.1 }}
-                whileHover={{ scale: 1.05, color: "var(--emerald-500)" }}
+                whileHover={{ scale: 1.05 }}
               >
                 <item.icon size={18} className="text-emerald-500" />
                 <span>{item.text}</span>
@@ -1919,7 +1899,7 @@ function ServicesSection({ onContactClick }: { onContactClick: () => void }) {
 }
 
 // ============================================================================
-// PROJECT CARD - Enhanced with more animations
+// PROJECT CARD
 // ============================================================================
 function ProjectCard({
   project,
@@ -1941,21 +1921,17 @@ function ProjectCard({
       className="group relative overflow-hidden rounded-2xl border border-border bg-card hover:border-blue-500/50 dark:hover:border-emerald-500/50 transition-all duration-500 shadow-sm hover:shadow-lg dark:shadow-none"
       style={{ perspective: "1000px" }}
     >
-      {/* Background gradient animation */}
       <m.div
         className={`absolute inset-0 bg-linear-to-br ${project.color}`}
         animate={{ opacity: isHovered ? 1 : 0 }}
         transition={{ duration: 0.3 }}
       />
-
-      {/* Animated border glow */}
       <m.div
         className="absolute -inset-px bg-linear-to-r from-emerald-500 via-blue-500 to-emerald-500 rounded-2xl opacity-0 blur-sm"
         animate={{ opacity: isHovered ? 0.5 : 0 }}
         transition={{ duration: 0.3 }}
       />
 
-      {/* Project Image */}
       <div className="aspect-video relative overflow-hidden">
         <m.div
           animate={{ scale: isHovered ? 1.1 : 1 }}
@@ -1969,13 +1945,10 @@ function ProjectCard({
             className="w-full h-full object-cover"
           />
         </m.div>
-
         <m.div
           className="absolute inset-0 bg-linear-to-t from-card via-card/50 to-transparent"
           animate={{ opacity: isHovered ? 0.95 : 0.7 }}
         />
-
-        {/* Action buttons with staggered animation */}
         <m.div
           className="absolute top-4 right-4 flex gap-2"
           initial={{ opacity: 0, y: -20 }}
@@ -1988,7 +1961,6 @@ function ProjectCard({
             rel="noopener noreferrer"
             onClick={(e) => e.stopPropagation()}
             className="w-10 h-10 bg-white/10 backdrop-blur-sm rounded-full flex items-center justify-center text-white hover:bg-white/20 transition-colors"
-            aria-label="View live site"
             whileHover={{ scale: 1.1, rotate: 5 }}
             whileTap={{ scale: 0.9 }}
           >
@@ -2000,15 +1972,12 @@ function ProjectCard({
             rel="noopener noreferrer"
             onClick={(e) => e.stopPropagation()}
             className="w-10 h-10 bg-white/10 backdrop-blur-sm rounded-full flex items-center justify-center text-white hover:bg-white/20 transition-colors"
-            aria-label="View source code"
             whileHover={{ scale: 1.1, rotate: -5 }}
             whileTap={{ scale: 0.9 }}
           >
             <Github size={18} />
           </m.a>
         </m.div>
-
-        {/* Tags with animation */}
         <m.div
           className="absolute top-4 left-4 flex flex-wrap gap-2"
           initial={{ opacity: 0, x: -20 }}
@@ -2029,7 +1998,6 @@ function ProjectCard({
         </m.div>
       </div>
 
-      {/* Project Info */}
       <div className="relative p-6">
         <m.h3
           className="text-xl font-semibold text-foreground mb-2"
@@ -2037,15 +2005,19 @@ function ProjectCard({
         >
           {project.title}
         </m.h3>
-
-        <p className="text-muted-foreground mb-4 line-clamp-3">{project.description}</p>
-
+        <p className="text-muted-foreground mb-4 line-clamp-3">
+          {project.description}
+        </p>
         <div className="flex flex-wrap gap-2">
           {project.tags.map((tag, i) => (
             <m.span
               key={tag}
               className="px-3 py-1 text-xs bg-secondary rounded-full text-muted-foreground"
-              whileHover={{ scale: 1.05, backgroundColor: "var(--emerald-500)", color: "white" }}
+              whileHover={{
+                scale: 1.05,
+                backgroundColor: "var(--emerald-500)",
+                color: "white",
+              }}
               initial={{ opacity: 0, y: 10 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
@@ -2056,14 +2028,9 @@ function ProjectCard({
           ))}
         </div>
       </div>
-
-      {/* Corner accent with animation */}
       <m.div
         className="absolute top-0 right-0 w-32 h-32 bg-linear-to-bl from-emerald-500/20 to-transparent"
-        animate={{ 
-          scale: isHovered ? 1.5 : 1,
-          opacity: isHovered ? 0.8 : 0.4 
-        }}
+        animate={{ scale: isHovered ? 1.5 : 1, opacity: isHovered ? 0.8 : 0.4 }}
         transition={{ duration: 0.5 }}
       />
     </m.div>
@@ -2076,19 +2043,14 @@ function ProjectCard({
 function ProjectsSection() {
   return (
     <section id="projects" className="py-24 px-4 relative overflow-hidden">
-      {/* Light theme background */}
       <div className="absolute inset-0 dark:hidden">
-        <div className="absolute bottom-0 left-1/4 w-80 h-80 bg-gradient-to-tr from-blue-100/30 to-indigo-100/20 rounded-full blur-3xl" />
-        <div className="absolute top-1/4 right-0 w-56 h-56 bg-gradient-to-bl from-slate-200/40 to-slate-100/20 rounded-full blur-3xl" />
+        <div className="absolute bottom-0 left-1/4 w-80 h-80 bg-linear-to-tr from-blue-100/30 to-indigo-100/20 rounded-full blur-3xl" />
+        <div className="absolute top-1/4 right-0 w-56 h-56 bg-linear-to-bl from-slate-200/40 to-slate-100/20 rounded-full blur-3xl" />
       </div>
-      
-      {/* Dark theme background */}
       <div className="absolute inset-0 hidden dark:block">
         <div className="absolute bottom-0 left-1/4 w-96 h-96 bg-emerald-500/5 rounded-full blur-3xl" />
         <div className="absolute top-1/4 right-0 w-64 h-64 bg-blue-500/5 rounded-full blur-3xl" />
       </div>
-      
-      {/* Animated lines */}
       <m.div
         className="absolute top-0 left-1/3 w-px h-full bg-linear-to-b from-transparent via-emerald-500/20 to-transparent"
         animate={{ opacity: [0.2, 0.5, 0.2] }}
@@ -2103,7 +2065,7 @@ function ProjectsSection() {
           transition={{ duration: 0.6 }}
           className="text-center mb-16"
         >
-          <m.span 
+          <m.span
             className="text-sm font-mono text-emerald-600 dark:text-emerald-400 mb-4 block"
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -2111,7 +2073,7 @@ function ProjectsSection() {
           >
             03. PORTOFOLIU
           </m.span>
-          <m.h2 
+          <m.h2
             className="text-3xl sm:text-4xl font-bold text-foreground mb-4"
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -2120,31 +2082,29 @@ function ProjectsSection() {
           >
             Proiecte Recente
           </m.h2>
-          <m.div 
+          <m.div
             className="w-20 h-1 bg-linear-to-r from-emerald-500 to-blue-500 mx-auto rounded-full"
             initial={{ scaleX: 0 }}
             whileInView={{ scaleX: 1 }}
             viewport={{ once: true }}
             transition={{ delay: 0.2, duration: 0.5 }}
           />
-          <m.p 
+          <m.p
             className="mt-4 text-muted-foreground max-w-2xl mx-auto"
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.3 }}
           >
-            O selectie de proiecte care demonstreaza abilitatile mele in
-            dezvoltarea web moderna
+            O selecție de proiecte care demonstrează abilitățile mele în
+            dezvoltarea web modernă
           </m.p>
         </m.div>
-
         <div className="grid md:grid-cols-2 gap-8">
           {siteConfig.projects.map((project, index) => (
             <ProjectCard key={project.title} project={project} index={index} />
           ))}
         </div>
-
         <m.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -2180,20 +2140,14 @@ function ProjectsSection() {
 // ============================================================================
 function ContactSection({ onContactClick }: { onContactClick: () => void }) {
   return (
-    <section
-      id="contact"
-      className="py-24 px-4 relative overflow-hidden"
-    >
-      {/* Light theme background */}
+    <section id="contact" className="py-24 px-4 relative overflow-hidden">
       <div className="absolute inset-0 dark:hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-slate-100/60 via-white to-slate-50/80" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-gradient-to-r from-blue-100/30 via-slate-100/20 to-indigo-100/30 rounded-full blur-3xl" />
+        <div className="absolute inset-0 bg-linear-to-br from-slate-100/60 via-white to-slate-50/80" />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-125 h-125 bg-linear-to-r from-blue-100/30 via-slate-100/20 to-indigo-100/30 rounded-full blur-3xl" />
       </div>
-      
-      {/* Dark theme background */}
       <div className="absolute inset-0 hidden dark:block">
         <div className="absolute inset-0 bg-secondary/30" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-linear-to-r from-emerald-500/10 via-blue-500/10 to-emerald-500/10 rounded-full blur-3xl" />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-200 h-200 bg-linear-to-r from-emerald-500/10 via-blue-500/10 to-emerald-500/10 rounded-full blur-3xl" />
       </div>
 
       <div className="max-w-4xl mx-auto text-center relative">
@@ -2207,13 +2161,12 @@ function ContactSection({ onContactClick }: { onContactClick: () => void }) {
             04. CONTACT
           </span>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-foreground mb-6">
-            Hai sa Colaboram
+            Hai să Colaborăm
           </h2>
           <p className="text-lg text-muted-foreground mb-10 max-w-2xl mx-auto leading-relaxed">
-            Ai un proiect in minte sau vrei sa inveti programare? Sunt mereu
-            deschis pentru noi oportunitati.
+            Ai un proiect în minte sau vrei să înveți programare? Sunt mereu
+            deschis pentru noi oportunități.
           </p>
-
           <m.button
             onClick={onContactClick}
             className="group px-10 py-5 bg-foreground text-background rounded-full font-semibold text-lg hover:opacity-90 transition-opacity inline-flex items-center gap-3"
@@ -2229,7 +2182,6 @@ function ContactSection({ onContactClick }: { onContactClick: () => void }) {
               <ArrowRight size={22} />
             </m.span>
           </m.button>
-
           <m.div
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
@@ -2259,39 +2211,206 @@ function ContactSection({ onContactClick }: { onContactClick: () => void }) {
 }
 
 // ============================================================================
-// FOOTER
+// FOOTER — REDESIGNED for mobile
 // ============================================================================
 function Footer() {
+  const whatsappIcon = (
+    <svg viewBox="0 0 24 24" fill="currentColor">
+      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z" />
+    </svg>
+  );
+
   return (
-    <footer className="py-8 px-4 border-t border-border">
-      <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="flex items-center gap-2">
-          <span className="text-xl font-bold">
-            SR<span className="text-emerald-500">.</span>
-          </span>
-          <span className="text-sm text-muted-foreground">
-            &copy; {new Date().getFullYear()} Toate drepturile rezervate.
-          </span>
+    <footer className="py-12 px-4 border-t border-border bg-secondary/20">
+      <div className="max-w-6xl mx-auto">
+        {/* ── MOBILE layout ── */}
+        <div className="md:hidden space-y-6 mb-8">
+          {/* Logo + tagline */}
+          <div>
+            <span className="text-2xl font-bold">
+              SR<span className="text-emerald-500">.</span>
+            </span>
+            <p className="text-sm text-muted-foreground mt-2 max-w-xs">
+              Dezvoltator web & mentor pasionat de tehnologie și predarea
+              programării.
+            </p>
+          </div>
+
+          {/* Social icons row */}
+          <div className="flex gap-3">
+            <a
+              href={siteConfig.social.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-10 h-10 rounded-xl bg-secondary flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
+              aria-label="GitHub"
+            >
+              <Github size={18} />
+            </a>
+            <a
+              href={siteConfig.social.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-10 h-10 rounded-xl bg-secondary flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
+              aria-label="LinkedIn"
+            >
+              <Linkedin size={18} />
+            </a>
+            <a
+              href={`https://wa.me/${siteConfig.whatsapp}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-10 h-10 rounded-xl bg-secondary flex items-center justify-center text-emerald-500 hover:text-emerald-400 transition-colors"
+              aria-label="WhatsApp"
+            >
+              <div className="w-4 h-4">{whatsappIcon}</div>
+            </a>
+          </div>
+
+          {/* Nav links as horizontal pills */}
+          <div>
+            <p className="text-xs text-muted-foreground/60 uppercase tracking-wider mb-2 font-mono">
+              Navigare
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {siteConfig.navLinks.map((link) => (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  className="px-3 py-1.5 text-sm bg-secondary/80 border border-border rounded-full text-muted-foreground hover:text-foreground hover:border-emerald-500/30 transition-colors"
+                >
+                  {link.label}
+                </a>
+              ))}
+            </div>
+          </div>
+
+          {/* Contact row */}
+          <div>
+            <p className="text-xs text-muted-foreground/60 uppercase tracking-wider mb-2 font-mono">
+              Contact
+            </p>
+            <div className="flex flex-col gap-2">
+              <a
+                href={`mailto:${siteConfig.email}`}
+                className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
+              >
+                <Mail size={14} className="text-emerald-500" />
+                {siteConfig.email}
+              </a>
+              <a
+                href={`tel:${siteConfig.phone}`}
+                className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
+              >
+                <Phone size={14} className="text-emerald-500" />
+                {siteConfig.phone}
+              </a>
+            </div>
+          </div>
         </div>
-        <div className="flex items-center gap-4">
-          <a
-            href={siteConfig.social.github}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="p-2 rounded-full hover:bg-secondary text-muted-foreground hover:text-foreground transition-colors"
-            aria-label="GitHub"
-          >
-            <Github size={18} />
-          </a>
-          <a
-            href={siteConfig.social.linkedin}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="p-2 rounded-full hover:bg-secondary text-muted-foreground hover:text-foreground transition-colors"
-            aria-label="LinkedIn"
-          >
-            <Linkedin size={18} />
-          </a>
+
+        {/* ── DESKTOP layout (original, preserved) ── */}
+        <div className="hidden md:grid md:grid-cols-4 gap-8 mb-8">
+          <div className="md:col-span-2">
+            <div className="flex items-center gap-2 mb-4">
+              <span className="text-2xl font-bold">
+                SR<span className="text-emerald-500">.</span>
+              </span>
+            </div>
+            <p className="text-sm text-muted-foreground max-w-md">
+              Dezvoltator web și mentor pasionat de crearea de experiențe
+              digitale memorabile și de predarea programării către generația
+              viitoare.
+            </p>
+            <div className="flex items-center gap-4 mt-4">
+              <a
+                href={siteConfig.social.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="p-2 rounded-full hover:bg-secondary text-muted-foreground hover:text-foreground transition-colors"
+                aria-label="GitHub"
+              >
+                <Github size={18} />
+              </a>
+              <a
+                href={siteConfig.social.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="p-2 rounded-full hover:bg-secondary text-muted-foreground hover:text-foreground transition-colors"
+                aria-label="LinkedIn"
+              >
+                <Linkedin size={18} />
+              </a>
+              <a
+                href={`https://wa.me/${siteConfig.whatsapp}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="p-2 rounded-full hover:bg-secondary text-muted-foreground hover:text-foreground transition-colors"
+                aria-label="WhatsApp"
+              >
+                <div className="w-4.5 h-4.5">{whatsappIcon}</div>
+              </a>
+            </div>
+          </div>
+          <div>
+            <h4 className="font-semibold mb-4 text-foreground">Navigare</h4>
+            <ul className="space-y-2 text-sm">
+              {siteConfig.navLinks.map((link) => (
+                <li key={link.href}>
+                  <a
+                    href={link.href}
+                    className="text-muted-foreground hover:text-foreground transition-colors"
+                  >
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h4 className="font-semibold mb-4 text-foreground">Contact</h4>
+            <ul className="space-y-2 text-sm">
+              <li>
+                <a
+                  href={`mailto:${siteConfig.email}`}
+                  className="text-muted-foreground hover:text-foreground transition-colors flex items-center gap-2"
+                >
+                  <Mail size={14} />
+                  Email
+                </a>
+              </li>
+              <li>
+                <a
+                  href={`tel:${siteConfig.phone}`}
+                  className="text-muted-foreground hover:text-foreground transition-colors flex items-center gap-2"
+                >
+                  <Phone size={14} />
+                  Telefon
+                </a>
+              </li>
+              <li>
+                <a
+                  href={`https://wa.me/${siteConfig.whatsapp}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-muted-foreground hover:text-foreground transition-colors flex items-center gap-2"
+                >
+                  <div className="w-3.5 h-3.5">{whatsappIcon}</div>WhatsApp
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        {/* ── Bottom bar ── */}
+        <div className="pt-8 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-4">
+          <p className="text-xs text-muted-foreground text-center sm:text-left">
+            © {new Date().getFullYear()} Ștefan Ionuț Răzvan. Construit cu
+            Next.js. Toate drepturile rezervate.
+          </p>
+          <div className="flex items-center gap-4 text-xs text-muted-foreground">
+            <span>Made with ❤️ in Constanța</span>
+          </div>
         </div>
       </div>
     </footer>
@@ -2319,7 +2438,6 @@ function ContactModal({
             onClick={onClose}
             className="fixed inset-0 bg-background/80 backdrop-blur-sm z-50"
           />
-
           <m.div
             initial={{ opacity: 0, scale: 0.9, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -2331,7 +2449,7 @@ function ContactModal({
               <div>
                 <h3 className="text-2xl font-bold text-foreground">Contact</h3>
                 <p className="text-sm text-muted-foreground mt-1">
-                  Alege metoda preferata
+                  Alege metoda preferată
                 </p>
               </div>
               <m.button
@@ -2344,7 +2462,6 @@ function ContactModal({
                 <X size={24} />
               </m.button>
             </div>
-
             <div className="flex flex-col gap-3">
               <m.a
                 href={`mailto:${siteConfig.email}`}
@@ -2366,7 +2483,6 @@ function ContactModal({
                   className="text-muted-foreground group-hover:text-blue-500 dark:group-hover:text-emerald-500 transition-colors"
                 />
               </m.a>
-
               <m.a
                 href={`tel:${siteConfig.phone}`}
                 className="flex items-center gap-4 p-4 bg-secondary/50 rounded-2xl border border-border hover:border-blue-500/30 dark:hover:border-emerald-500/30 transition-all group"
@@ -2387,7 +2503,6 @@ function ContactModal({
                   className="text-muted-foreground group-hover:text-blue-500 dark:group-hover:text-emerald-500 transition-colors"
                 />
               </m.a>
-
               <m.a
                 href={`https://wa.me/${siteConfig.whatsapp}`}
                 target="_blank"
@@ -2424,7 +2539,6 @@ function ContactModal({
 // ============================================================================
 function WhatsAppFAB() {
   const [isHovered, setIsHovered] = useState(false);
-
   return (
     <m.a
       href={`https://wa.me/${siteConfig.whatsapp}`}
@@ -2450,7 +2564,6 @@ function WhatsAppFAB() {
           </m.div>
         )}
       </AnimatePresence>
-
       <m.div
         className="relative w-14 h-14 bg-emerald-500 rounded-full flex items-center justify-center shadow-lg shadow-emerald-500/30"
         whileHover={{ scale: 1.1 }}
@@ -2487,11 +2600,9 @@ export default function PortfolioPage() {
   return (
     <LazyMotion features={domAnimation}>
       <main className="min-h-screen bg-background text-foreground relative">
-        {/* Global light theme subtle pattern */}
         <div className="fixed inset-0 pointer-events-none dark:hidden">
-          <div className="absolute inset-0 bg-[linear-gradient(rgba(148,163,184,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(148,163,184,0.05)_1px,transparent_1px)] bg-[size:32px_32px]" />
+          <div className="absolute inset-0 bg-[linear-gradient(rgba(148,163,184,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(148,163,184,0.05)_1px,transparent_1px)] bg-size-[32px_32px]" />
         </div>
-        
         <Navbar
           theme={theme}
           toggleTheme={toggleTheme}
