@@ -306,7 +306,7 @@ function ScrollProgressBar() {
 // THEME HOOK — fixed: no hydration mismatch, uses mounted state
 // ============================================================================
 function useTheme() {
-  // Start with null to indicate "not yet determined" on client
+  // Start with "dark" as default; update after mount
   const [theme, setTheme] = useState<"light" | "dark">("dark");
   const [mounted, setMounted] = useState(false);
 
@@ -501,7 +501,7 @@ function TicTacToe({ onClose }: { onClose: () => void }) {
 }
 
 // ============================================================================
-// INTERACTIVE TERMINAL — fixed hydration: consistent DOM structure
+// INTERACTIVE TERMINAL — fixed hydration & now toggle works correctly
 // ============================================================================
 function InteractiveTerminal({ isMobile }: { isMobile: boolean }) {
   const [history, setHistory] = useState<
@@ -517,7 +517,6 @@ function InteractiveTerminal({ isMobile }: { isMobile: boolean }) {
   const [showMatrix, setShowMatrix] = useState(false);
   const [matrixChars, setMatrixChars] = useState<string[]>([]);
   const [showQuickCommands, setShowQuickCommands] = useState(true);
-  const [mounted, setMounted] = useState(false);
   const terminalRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -525,11 +524,6 @@ function InteractiveTerminal({ isMobile }: { isMobile: boolean }) {
     () => ["help", "skills", "get_cv", "game", "contact", "clear"],
     [],
   );
-
-  // Mark as mounted after first render to enable interactive features
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   useEffect(() => {
     if (terminalRef.current)
@@ -627,7 +621,7 @@ function InteractiveTerminal({ isMobile }: { isMobile: boolean }) {
         </span>
         {/* Mobile quick commands toggle — always rendered, hidden on desktop via CSS */}
         <button
-          onClick={() => mounted && setShowQuickCommands(!showQuickCommands)}
+          onClick={() => setShowQuickCommands(!showQuickCommands)}
           suppressHydrationWarning
           className="ml-auto flex items-center gap-1.5 text-[11px] sm:text-xs px-3 py-1.5 bg-emerald-500/20 border border-emerald-500/50 rounded-full text-emerald-300 font-medium shadow-sm active:scale-95 transition-all md:hidden"
         >
@@ -699,13 +693,17 @@ function InteractiveTerminal({ isMobile }: { isMobile: boolean }) {
         </div>
       </div>
 
-      {/* Mobile quick commands — always rendered, hidden on desktop via CSS */}
-      <div className="mt-auto pt-1 border-t border-zinc-700/50 shrink-0 bg-zinc-950 md:hidden">
+      {/* Mobile quick commands — always rendered, hidden on desktop via CSS, visibility controlled by showQuickCommands */}
+      <div
+        className={`mt-auto pt-1 border-t border-zinc-700/50 shrink-0 bg-zinc-950 md:hidden ${
+          showQuickCommands ? "" : "hidden"
+        }`}
+      >
         <div className="grid grid-cols-3 gap-0.5">
           {quickCommands.map((cmd) => (
             <button
               key={cmd}
-              onClick={() => mounted && executeCommand(cmd)}
+              onClick={() => executeCommand(cmd)}
               suppressHydrationWarning
               className="px-1 py-1 text-[6px] bg-zinc-800/80 active:bg-zinc-700 border border-zinc-600 rounded text-emerald-400 active:text-emerald-300 transition-colors flex items-center justify-center gap-0.5"
             >
@@ -731,13 +729,11 @@ function Laptop3D() {
   const ref = useRef<HTMLDivElement>(null);
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
   const [isMobile, setIsMobile] = useState(false);
-  const [mounted, setMounted] = useState(false);
   const shouldReduceMotion = useReducedMotion();
 
   useEffect(() => {
     const check = () => setIsMobile(window.innerWidth < 768);
     check();
-    setMounted(true);
     window.addEventListener("resize", check);
     return () => window.removeEventListener("resize", check);
   }, []);
@@ -2545,10 +2541,19 @@ function WhatsAppFAB() {
 
 // ============================================================================
 // MAIN PAGE — fixed hydration: no blocking spinner, renders immediately
+// Also applies position: relative to body for Framer Motion scroll tracking
 // ============================================================================
 export default function PortfolioPage() {
   const { theme, toggleTheme, mounted } = useTheme();
   const [contactModalOpen, setContactModalOpen] = useState(false);
+
+  // Ensure body has a non-static position for Framer Motion's useScroll to work without warnings
+  useEffect(() => {
+    document.body.style.position = "relative";
+    return () => {
+      document.body.style.position = "";
+    };
+  }, []);
 
   return (
     <LazyMotion features={domAnimation}>
