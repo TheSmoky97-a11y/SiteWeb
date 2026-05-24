@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import Image from "next/image";
 import {
   LazyMotion,
@@ -11,6 +11,7 @@ import {
   useTransform,
   useSpring,
   useMotionValue,
+  useReducedMotion,
 } from "framer-motion";
 import {
   Moon,
@@ -36,10 +37,10 @@ import {
   Gamepad2,
   HelpCircle,
   Download,
-  BookOpen,
   Briefcase,
   Zap,
   GraduationCap,
+  MapPin,
 } from "lucide-react";
 
 // ============================================================================
@@ -78,7 +79,6 @@ const siteConfig = {
       { label: "Elevi Pregătiți", value: "20+", icon: "GraduationCap" },
     ],
   },
-
   services: [
     {
       title: "Meditații Matematică (Clasele 1-12)",
@@ -284,41 +284,60 @@ const iconMap: Record<
   ExternalLink: ExternalLink,
   Mail: Mail,
   Phone: Phone,
-  BookOpen: BookOpen,
   Briefcase: Briefcase,
   GraduationCap: GraduationCap,
 };
 
 // ============================================================================
-// THEME HOOK
+// SCROLL PROGRESS BAR
+// ============================================================================
+function ScrollProgressBar() {
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, { stiffness: 200, damping: 30 });
+  return (
+    <m.div
+      className="fixed top-0 left-0 right-0 h-0.5 bg-linear-to-r from-emerald-500 via-blue-500 to-emerald-500 origin-left z-60"
+      style={{ scaleX }}
+    />
+  );
+}
+
+// ============================================================================
+// THEME HOOK — fixed: no hydration mismatch, uses mounted state
 // ============================================================================
 function useTheme() {
+  // Start with null to indicate "not yet determined" on client
   const [theme, setTheme] = useState<"light" | "dark">("dark");
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    setMounted(true);
+    // Read preference once on mount — runs client-side only
     const saved = localStorage.getItem("theme") as "light" | "dark" | null;
     const prefersDark = window.matchMedia(
       "(prefers-color-scheme: dark)",
     ).matches;
-    setTheme(saved || (prefersDark ? "dark" : "light"));
+    const resolved = saved ?? (prefersDark ? "dark" : "light");
+    setTheme(resolved);
+    document.documentElement.classList.toggle("dark", resolved === "dark");
+    setMounted(true);
   }, []);
 
   useEffect(() => {
-    if (mounted) {
-      document.documentElement.classList.toggle("dark", theme === "dark");
-      localStorage.setItem("theme", theme);
-    }
+    if (!mounted) return; // Don't save until we've loaded the real preference
+    document.documentElement.classList.toggle("dark", theme === "dark");
+    localStorage.setItem("theme", theme);
   }, [theme, mounted]);
 
-  const toggleTheme = () => setTheme((t) => (t === "dark" ? "light" : "dark"));
+  const toggleTheme = useCallback(
+    () => setTheme((t) => (t === "dark" ? "light" : "dark")),
+    [],
+  );
 
   return { theme, toggleTheme, mounted };
 }
 
 // ============================================================================
-// TIC TAC TOE GAME COMPONENT
+// TIC TAC TOE GAME
 // ============================================================================
 function TicTacToe({ onClose }: { onClose: () => void }) {
   const [board, setBoard] = useState<(string | null)[]>(Array(9).fill(null));
@@ -337,13 +356,8 @@ function TicTacToe({ onClose }: { onClose: () => void }) {
       [2, 4, 6],
     ];
     for (const [a, b, c] of lines) {
-      if (
-        squares[a] &&
-        squares[a] === squares[b] &&
-        squares[a] === squares[c]
-      ) {
+      if (squares[a] && squares[a] === squares[b] && squares[a] === squares[c])
         return squares[a];
-      }
     }
     return null;
   }, []);
@@ -425,11 +439,8 @@ function TicTacToe({ onClose }: { onClose: () => void }) {
           newBoard[move] = "O";
           setBoard(newBoard);
           const win = checkWinner(newBoard);
-          if (win) {
-            setWinner(win);
-          } else if (!newBoard.includes(null)) {
-            setWinner("draw");
-          }
+          if (win) setWinner(win);
+          else if (!newBoard.includes(null)) setWinner("draw");
         }
         setIsXNext(true);
       }, 500);
@@ -460,6 +471,7 @@ function TicTacToe({ onClose }: { onClose: () => void }) {
             key={i}
             onClick={() => handleClick(i)}
             disabled={!!cell || !!winner || !isXNext}
+            suppressHydrationWarning
             className={`w-5 h-5 sm:w-8 sm:h-8 text-[10px] sm:text-sm font-bold border border-zinc-600 rounded transition-all
               ${cell === "X" ? "text-cyan-400 bg-cyan-500/10" : cell === "O" ? "text-pink-400 bg-pink-500/10" : "text-zinc-600"}
               ${!cell && !winner && isXNext ? "hover:bg-zinc-700 hover:border-emerald-500 cursor-pointer" : ""}`}
@@ -471,12 +483,14 @@ function TicTacToe({ onClose }: { onClose: () => void }) {
       <div className="flex gap-1 justify-center text-[7px] sm:text-xs">
         <button
           onClick={resetGame}
+          suppressHydrationWarning
           className="text-yellow-400 hover:text-yellow-300 px-1.5 py-0.5 border border-zinc-700 rounded"
         >
           restart
         </button>
         <button
           onClick={onClose}
+          suppressHydrationWarning
           className="text-zinc-500 hover:text-zinc-400 px-1.5 py-0.5 border border-zinc-700 rounded"
         >
           exit
@@ -487,7 +501,7 @@ function TicTacToe({ onClose }: { onClose: () => void }) {
 }
 
 // ============================================================================
-// INTERACTIVE TERMINAL COMPONENT (din primul cod)
+// INTERACTIVE TERMINAL — fixed hydration: consistent DOM structure
 // ============================================================================
 function InteractiveTerminal({ isMobile }: { isMobile: boolean }) {
   const [history, setHistory] = useState<
@@ -503,128 +517,105 @@ function InteractiveTerminal({ isMobile }: { isMobile: boolean }) {
   const [showMatrix, setShowMatrix] = useState(false);
   const [matrixChars, setMatrixChars] = useState<string[]>([]);
   const [showQuickCommands, setShowQuickCommands] = useState(true);
+  const [mounted, setMounted] = useState(false);
   const terminalRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const quickCommands = [
-    "help",
-    "skills",
-    "get_cv",
-    "game",
-    "contact",
-    "clear",
-  ];
+  const quickCommands = useMemo(
+    () => ["help", "skills", "get_cv", "game", "contact", "clear"],
+    [],
+  );
+
+  // Mark as mounted after first render to enable interactive features
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
-    if (terminalRef.current) {
+    if (terminalRef.current)
       terminalRef.current.scrollTop = terminalRef.current.scrollHeight;
-    }
   }, [history, showGame]);
 
   useEffect(() => {
-    if (showMatrix) {
-      const chars = "01アイウエオカキクケコサシスセソタチツテトナニヌネノ";
-      const interval = setInterval(() => {
-        setMatrixChars((prev) => {
-          const newChars = [
-            ...prev,
-            chars[Math.floor(Math.random() * chars.length)],
-          ];
-          return newChars.slice(-100);
-        });
-      }, 50);
-
-      const timeout = setTimeout(() => {
-        setShowMatrix(false);
-        setMatrixChars([]);
-        setHistory((prev) => [
-          ...prev,
-          { command: "", response: "// Matrix effect ended" },
-        ]);
-      }, 3000);
-
-      return () => {
-        clearInterval(interval);
-        clearTimeout(timeout);
-      };
-    }
+    if (!showMatrix) return;
+    const chars = "01アイウエオカキクケコサシスセソタチツテトナニヌネノ";
+    const interval = setInterval(() => {
+      setMatrixChars((prev) => {
+        const next = [...prev, chars[Math.floor(Math.random() * chars.length)]];
+        return next.slice(-100);
+      });
+    }, 50);
+    const timeout = setTimeout(() => {
+      setShowMatrix(false);
+      setMatrixChars([]);
+      setHistory((prev) => [
+        ...prev,
+        { command: "", response: "// Matrix effect ended" },
+      ]);
+    }, 3000);
+    return () => {
+      clearInterval(interval);
+      clearTimeout(timeout);
+    };
   }, [showMatrix]);
 
-  const executeCommand = (cmd: string) => {
-    const trimmedCmd = cmd.trim().toLowerCase();
+  const executeCommand = useCallback(
+    (cmd: string) => {
+      const trimmedCmd = cmd.trim().toLowerCase();
+      if (!trimmedCmd) return;
+      if (isMobile) setShowQuickCommands(false);
 
-    if (!trimmedCmd) return;
-
-    // Hide quick commands when executing on mobile
-    if (isMobile) {
-      setShowQuickCommands(false);
-    }
-
-    const commandConfig =
-      terminalCommands[trimmedCmd as keyof typeof terminalCommands];
-
-    if (commandConfig) {
-      if (commandConfig.response === "CLEAR") {
-        setHistory([{ command: "", response: "// Terminal cleared" }]);
-        setShowGame(false);
-      } else if (commandConfig.response === "START_GAME") {
-        setShowGame(true);
-        setHistory((prev) => [
-          ...prev,
-          {
-            command: `> ${cmd}`,
-            response: "// X si 0 - Tu esti X!",
-          },
-        ]);
-      } else if (commandConfig.response === "MATRIX") {
-        setShowMatrix(true);
-        setHistory((prev) => [
-          ...prev,
-          {
-            command: `> ${cmd}`,
-            response: "// Matrix...",
-          },
-        ]);
-      } else if (commandConfig.response === "DOWNLOAD_CV") {
-        setHistory((prev) => [
-          ...prev,
-          {
-            command: `> ${cmd}`,
-            response: "// Descarc CV...",
-          },
-        ]);
-        window.open(siteConfig.cvUrl, "_blank");
+      const commandConfig =
+        terminalCommands[trimmedCmd as keyof typeof terminalCommands];
+      if (commandConfig) {
+        if (commandConfig.response === "CLEAR") {
+          setHistory([{ command: "", response: "// Terminal cleared" }]);
+          setShowGame(false);
+        } else if (commandConfig.response === "START_GAME") {
+          setShowGame(true);
+          setHistory((prev) => [
+            ...prev,
+            { command: `> ${cmd}`, response: "// X si 0 - Tu esti X!" },
+          ]);
+        } else if (commandConfig.response === "MATRIX") {
+          setShowMatrix(true);
+          setHistory((prev) => [
+            ...prev,
+            { command: `> ${cmd}`, response: "// Matrix..." },
+          ]);
+        } else if (commandConfig.response === "DOWNLOAD_CV") {
+          setHistory((prev) => [
+            ...prev,
+            { command: `> ${cmd}`, response: "// Descarc CV..." },
+          ]);
+          window.open(siteConfig.cvUrl, "_blank");
+        } else {
+          setHistory((prev) => [
+            ...prev,
+            { command: `> ${cmd}`, response: commandConfig.response },
+          ]);
+        }
       } else {
         setHistory((prev) => [
           ...prev,
-          {
-            command: `> ${cmd}`,
-            response: commandConfig.response,
-          },
+          { command: `> ${cmd}`, response: `// Error: "${cmd}" not found` },
         ]);
       }
-    } else {
-      setHistory((prev) => [
-        ...prev,
-        {
-          command: `> ${cmd}`,
-          response: `// Error: "${cmd}" not found`,
-        },
-      ]);
-    }
+      setCurrentInput("");
+    },
+    [isMobile],
+  );
 
-    setCurrentInput("");
-  };
-
-  const handleKeyPress = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter") {
-      executeCommand(currentInput);
-    }
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter") executeCommand(currentInput);
   };
 
   return (
-    <div className="absolute inset-0 p-1.5 sm:p-4 font-mono text-xs flex flex-col bg-zinc-950">
-      {/* Terminal Header */}
+    <div
+      className="absolute inset-0 p-1.5 sm:p-4 font-mono text-xs flex flex-col bg-zinc-950"
+      suppressHydrationWarning
+    >
+      {/* Header */}
       <div className="flex items-center gap-1 sm:gap-2 mb-1 sm:mb-2 pb-1 sm:pb-2 border-b border-zinc-700/50 shrink-0">
         <div className="w-1.5 h-1.5 sm:w-3 sm:h-3 rounded-full bg-red-500/80" />
         <div className="w-1.5 h-1.5 sm:w-3 sm:h-3 rounded-full bg-yellow-500/80" />
@@ -634,30 +625,29 @@ function InteractiveTerminal({ isMobile }: { isMobile: boolean }) {
           <span className="hidden sm:inline">terminal.cpp</span>
           <span className="sm:hidden">C++</span>
         </span>
-        {/* Mobile toggle button */}
-        {isMobile && (
-          <button
-            onClick={() => setShowQuickCommands(!showQuickCommands)}
-            className="ml-auto flex items-center gap-1.5 text-[11px] sm:text-xs px-3 py-1.5 bg-emerald-500/20 border border-emerald-500/50 rounded-full text-emerald-300 font-medium shadow-sm active:scale-95 transition-all"
-          >
-            {showQuickCommands ? (
-              <>
-                <X size={12} />
-                <span>Ascunde</span>
-                <span className="text-[10px]">▲</span>
-              </>
-            ) : (
-              <>
-                <Terminal size={12} />
-                <span>Comenzi</span>
-                <span className="text-[10px]">▼</span>
-              </>
-            )}
-          </button>
-        )}
+        {/* Mobile quick commands toggle — always rendered, hidden on desktop via CSS */}
+        <button
+          onClick={() => mounted && setShowQuickCommands(!showQuickCommands)}
+          suppressHydrationWarning
+          className="ml-auto flex items-center gap-1.5 text-[11px] sm:text-xs px-3 py-1.5 bg-emerald-500/20 border border-emerald-500/50 rounded-full text-emerald-300 font-medium shadow-sm active:scale-95 transition-all md:hidden"
+        >
+          {showQuickCommands ? (
+            <>
+              <X size={12} />
+              <span>Ascunde</span>
+              <span className="text-[10px]">▲</span>
+            </>
+          ) : (
+            <>
+              <Terminal size={12} />
+              <span>Comenzi</span>
+              <span className="text-[10px]">▼</span>
+            </>
+          )}
+        </button>
       </div>
 
-      {/* Matrix Effect Overlay */}
+      {/* Matrix overlay */}
       {showMatrix && (
         <div className="absolute inset-0 bg-black/90 z-10 overflow-hidden pointer-events-none">
           <div className="text-green-500 text-xs leading-none break-all p-2">
@@ -666,7 +656,7 @@ function InteractiveTerminal({ isMobile }: { isMobile: boolean }) {
         </div>
       )}
 
-      {/* Terminal Content */}
+      {/* Content */}
       <div
         ref={terminalRef}
         className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden text-zinc-300 leading-tight"
@@ -685,85 +675,83 @@ function InteractiveTerminal({ isMobile }: { isMobile: boolean }) {
             </pre>
           </div>
         ))}
-
-        {/* Tic Tac Toe Game */}
         {showGame && (
           <div className="my-1 p-1 sm:p-2 border border-zinc-700 rounded bg-zinc-900/50">
             <TicTacToe onClose={() => setShowGame(false)} />
           </div>
         )}
-
-        {/* Input Line - Desktop only */}
-        {!isMobile && (
-          <div className="flex items-center gap-1 text-cyan-400 mt-1">
-            <span className="text-pink-400">{">"}</span>
-            <input
-              ref={inputRef}
-              type="text"
-              value={currentInput}
-              onChange={(e) => setCurrentInput(e.target.value)}
-              onKeyPress={handleKeyPress}
-              className="flex-1 bg-transparent outline-none text-cyan-400 caret-emerald-400 text-xs"
-              placeholder="type command..."
-              autoComplete="off"
-              spellCheck={false}
-            />
-            <span className="animate-pulse text-emerald-400">|</span>
-          </div>
-        )}
+        {/* Desktop input — always rendered, hidden on mobile via CSS */}
+        <div className="hidden md:flex items-center gap-1 text-cyan-400 mt-1">
+          <span className="text-pink-400">{">"}</span>
+          <input
+            ref={inputRef}
+            type="text"
+            value={currentInput}
+            onChange={(e) => setCurrentInput(e.target.value)}
+            onKeyDown={handleKeyDown}
+            className="flex-1 bg-transparent outline-none text-cyan-400 caret-emerald-400 text-xs"
+            placeholder="type command..."
+            autoComplete="off"
+            spellCheck={false}
+            suppressHydrationWarning
+          />
+          <span className="animate-pulse text-emerald-400">|</span>
+        </div>
       </div>
 
-      {/* Mobile Quick Commands - Collapsible */}
-      {isMobile && showQuickCommands && (
-        <div className="mt-auto pt-1 border-t border-zinc-700/50 shrink-0 bg-zinc-950">
-          <div className="grid grid-cols-3 gap-0.5">
-            {quickCommands.map((cmd) => (
-              <button
-                key={cmd}
-                onClick={() => executeCommand(cmd)}
-                className="px-1 py-1 text-[6px] bg-zinc-800/80 active:bg-zinc-700 border border-zinc-600 rounded text-emerald-400 active:text-emerald-300 transition-colors flex items-center justify-center gap-0.5"
-              >
-                {cmd === "help" && <HelpCircle size={8} />}
-                {cmd === "skills" && <Code2 size={8} />}
-                {cmd === "get_cv" && <Download size={8} />}
-                {cmd === "game" && <Gamepad2 size={8} />}
-                {cmd === "contact" && <Mail size={8} />}
-                {cmd === "clear" && <X size={8} />}
-                <span>{cmd}</span>
-              </button>
-            ))}
-          </div>
+      {/* Mobile quick commands — always rendered, hidden on desktop via CSS */}
+      <div className="mt-auto pt-1 border-t border-zinc-700/50 shrink-0 bg-zinc-950 md:hidden">
+        <div className="grid grid-cols-3 gap-0.5">
+          {quickCommands.map((cmd) => (
+            <button
+              key={cmd}
+              onClick={() => mounted && executeCommand(cmd)}
+              suppressHydrationWarning
+              className="px-1 py-1 text-[6px] bg-zinc-800/80 active:bg-zinc-700 border border-zinc-600 rounded text-emerald-400 active:text-emerald-300 transition-colors flex items-center justify-center gap-0.5"
+            >
+              {cmd === "help" && <HelpCircle size={8} />}
+              {cmd === "skills" && <Code2 size={8} />}
+              {cmd === "get_cv" && <Download size={8} />}
+              {cmd === "game" && <Gamepad2 size={8} />}
+              {cmd === "contact" && <Mail size={8} />}
+              {cmd === "clear" && <X size={8} />}
+              <span>{cmd}</span>
+            </button>
+          ))}
         </div>
-      )}
+      </div>
     </div>
   );
 }
 
 // ============================================================================
-// 3D LAPTOP COMPONENT (din primul cod)
+// 3D LAPTOP — fixed: consistent initial render
 // ============================================================================
 function Laptop3D() {
   const ref = useRef<HTMLDivElement>(null);
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
   const [isMobile, setIsMobile] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  const shouldReduceMotion = useReducedMotion();
 
   useEffect(() => {
-    setIsMobile(window.innerWidth < 768);
-    const handleResize = () => setIsMobile(window.innerWidth < 768);
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
+    const check = () => setIsMobile(window.innerWidth < 768);
+    check();
+    setMounted(true);
+    window.addEventListener("resize", check);
+    return () => window.removeEventListener("resize", check);
   }, []);
 
   useEffect(() => {
+    if (isMobile || shouldReduceMotion) return;
     const handleMouseMove = (e: MouseEvent) => {
-      if (window.innerWidth < 768) return;
       const x = (e.clientX / window.innerWidth - 0.5) * 20;
       const y = (e.clientY / window.innerHeight - 0.5) * 20;
       setMousePos({ x, y });
     };
-    window.addEventListener("mousemove", handleMouseMove);
+    window.addEventListener("mousemove", handleMouseMove, { passive: true });
     return () => window.removeEventListener("mousemove", handleMouseMove);
-  }, []);
+  }, [isMobile, shouldReduceMotion]);
 
   const springConfig = { stiffness: 100, damping: 30 };
   const rotateX = useSpring(mousePos.y, springConfig);
@@ -777,21 +765,20 @@ function Laptop3D() {
       initial={{ opacity: 0, y: 50 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.8, delay: 0.3 }}
+      suppressHydrationWarning
     >
       <m.div
         className="relative"
         style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
-        animate={{ y: [0, -10, 0] }}
+        animate={shouldReduceMotion ? {} : { y: [0, -10, 0] }}
         transition={{ y: { duration: 4, repeat: Infinity, ease: "easeInOut" } }}
       >
-        {/* Laptop Screen */}
         <div className="relative bg-linear-to-b from-zinc-800 to-zinc-900 rounded-t-xl p-2 border border-zinc-700/50">
           <div className="absolute top-1 left-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-zinc-700" />
           <div className="bg-zinc-950 rounded-lg overflow-hidden aspect-16/10 relative">
             <InteractiveTerminal isMobile={isMobile} />
           </div>
         </div>
-        {/* Laptop Base */}
         <div className="relative">
           <div className="h-3 bg-linear-to-b from-zinc-700 to-zinc-800 rounded-b-sm" />
           <div className="h-1 bg-zinc-900 rounded-b-xl mx-4" />
@@ -824,11 +811,11 @@ function MobileMenu({
   const menuVariants = {
     closed: {
       opacity: 0,
-      transition: { staggerChildren: 0.03, staggerDirection: -1 },
+      transition: { staggerChildren: 0.03, staggerDirection: -1 as const },
     },
     open: {
       opacity: 1,
-      transition: { staggerChildren: 0.05, delayChildren: 0.15 },
+      transition: { staggerChildren: 0.05, delayChildren: 0.1 },
     },
   };
   const itemVariants = {
@@ -851,16 +838,20 @@ function MobileMenu({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.3 }}
+          transition={{ duration: 0.25 }}
           className="fixed inset-0 z-50"
         >
+          {/* Backdrop */}
           <m.div
-            initial={{ scale: 0, borderRadius: "100%" }}
-            animate={{ scale: 1, borderRadius: "0%" }}
-            exit={{ scale: 0, borderRadius: "100%" }}
+            initial={{ clipPath: "circle(0% at calc(100% - 44px) 44px)" }}
+            animate={{ clipPath: "circle(150% at calc(100% - 44px) 44px)" }}
+            exit={{ clipPath: "circle(0% at calc(100% - 44px) 44px)" }}
             transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute inset-0 bg-linear-to-br from-background via-background to-secondary/50 origin-top-right"
+            className="absolute inset-0 bg-background"
+            style={{ willChange: "clip-path" }}
           />
+
+          {/* Decorative blobs */}
           <div className="absolute inset-0 overflow-hidden pointer-events-none">
             <m.div
               initial={{ opacity: 0 }}
@@ -876,11 +867,14 @@ function MobileMenu({
               className="absolute bottom-20 -left-20 w-60 h-60 bg-blue-500/10 rounded-full blur-3xl"
             />
           </div>
+
           <div className="relative h-full flex flex-col">
+            {/* Header */}
             <div className="flex items-center justify-between p-5">
               <m.span
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.15 }}
                 className="text-2xl font-bold"
               >
                 SR<span className="text-emerald-500">.</span>
@@ -889,25 +883,29 @@ function MobileMenu({
                 <m.button
                   initial={{ opacity: 0, scale: 0.5 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  transition={{ delay: 0.1 }}
+                  transition={{ delay: 0.2 }}
                   onClick={toggleTheme}
                   className="w-11 h-11 rounded-xl bg-secondary/80 flex items-center justify-center"
                   aria-label="Toggle theme"
+                  suppressHydrationWarning
                 >
                   {theme === "dark" ? <Sun size={20} /> : <Moon size={20} />}
                 </m.button>
                 <m.button
                   initial={{ opacity: 0, rotate: -90, scale: 0.5 }}
                   animate={{ opacity: 1, rotate: 0, scale: 1 }}
-                  transition={{ delay: 0.15 }}
+                  transition={{ delay: 0.25 }}
                   onClick={onClose}
                   className="w-11 h-11 rounded-xl bg-foreground text-background flex items-center justify-center"
                   aria-label="Close menu"
+                  suppressHydrationWarning
                 >
                   <X size={20} />
                 </m.button>
               </div>
             </div>
+
+            {/* Nav links */}
             <m.nav
               variants={menuVariants}
               initial="closed"
@@ -920,6 +918,7 @@ function MobileMenu({
                   key={link.href}
                   variants={itemVariants}
                   onClick={() => handleNavClick(link.href)}
+                  suppressHydrationWarning
                   className="group relative py-4 text-left overflow-hidden"
                 >
                   <div className="flex items-center justify-between">
@@ -931,27 +930,26 @@ function MobileMenu({
                         {link.label}
                       </span>
                     </div>
-                    <m.div
-                      className="text-muted-foreground"
-                      initial={{ x: -5, opacity: 0 }}
-                      whileInView={{ x: 0, opacity: 0.5 }}
-                    >
-                      <ChevronRight size={20} />
-                    </m.div>
+                    <ChevronRight
+                      size={20}
+                      className="text-muted-foreground/50"
+                    />
                   </div>
                   <m.div
                     className="absolute bottom-3 left-10 right-0 h-px bg-linear-to-r from-border to-transparent"
                     initial={{ scaleX: 0 }}
-                    whileInView={{ scaleX: 1 }}
+                    animate={{ scaleX: 1 }}
                     transition={{ delay: 0.1 * index }}
                   />
                 </m.button>
               ))}
             </m.nav>
+
+            {/* Footer actions */}
             <m.div
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.4 }}
+              transition={{ delay: 0.35 }}
               className="p-6 space-y-4"
             >
               <m.button
@@ -959,6 +957,7 @@ function MobileMenu({
                   onContactClick();
                   onClose();
                 }}
+                suppressHydrationWarning
                 className="w-full py-4 bg-linear-to-r from-emerald-500 to-emerald-600 text-white rounded-2xl font-semibold text-lg flex items-center justify-center gap-3 shadow-lg shadow-emerald-500/25"
                 whileTap={{ scale: 0.98 }}
               >
@@ -991,14 +990,7 @@ function MobileMenu({
                   className="w-12 h-12 rounded-xl bg-blue-500/10 dark:bg-emerald-500/10 flex items-center justify-center text-blue-500 dark:text-emerald-500"
                   aria-label="WhatsApp"
                 >
-                  <svg
-                    viewBox="0 0 24 24"
-                    width="22"
-                    height="22"
-                    fill="currentColor"
-                  >
-                    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z" />
-                  </svg>
+                  <WhatsAppIcon size={22} />
                 </a>
               </div>
             </m.div>
@@ -1006,6 +998,29 @@ function MobileMenu({
         </m.div>
       )}
     </AnimatePresence>
+  );
+}
+
+// ============================================================================
+// WHATSAPP ICON (reusable)
+// ============================================================================
+function WhatsAppIcon({
+  size = 24,
+  className = "",
+}: {
+  size?: number;
+  className?: string;
+}) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width={size}
+      height={size}
+      fill="currentColor"
+      className={className}
+    >
+      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z" />
+    </svg>
   );
 }
 
@@ -1028,19 +1043,16 @@ function Navbar({
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 50);
-      const sections = siteConfig.navLinks.map((link) => link.href);
-      for (const section of sections.reverse()) {
-        const element = document.querySelector(section);
-        if (element) {
-          const rect = element.getBoundingClientRect();
-          if (rect.top <= 150) {
-            setActiveSection(section);
-            break;
-          }
+      const sections = siteConfig.navLinks.map((l) => l.href);
+      for (const section of [...sections].reverse()) {
+        const el = document.querySelector(section);
+        if (el && el.getBoundingClientRect().top <= 150) {
+          setActiveSection(section);
+          break;
         }
       }
     };
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
@@ -1056,8 +1068,12 @@ function Navbar({
       <m.nav
         initial={{ y: -100 }}
         animate={{ y: 0 }}
-        transition={{ duration: 0.5 }}
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${isScrolled ? "bg-background/80 backdrop-blur-lg border-b border-border shadow-sm" : "bg-transparent"}`}
+        transition={{ duration: 0.4, ease: "easeOut" }}
+        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+          isScrolled
+            ? "bg-background/80 backdrop-blur-lg border-b border-border shadow-sm"
+            : "bg-transparent"
+        }`}
       >
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="flex items-center justify-between h-16 md:h-20">
@@ -1068,12 +1084,18 @@ function Navbar({
             >
               SR<span className="text-emerald-500">.</span>
             </m.a>
+
+            {/* Desktop nav */}
             <div className="hidden md:flex items-center gap-1">
               {siteConfig.navLinks.map((link) => (
                 <a
                   key={link.href}
                   href={link.href}
-                  className={`relative px-4 py-2 text-sm transition-colors ${activeSection === link.href ? "text-foreground" : "text-muted-foreground hover:text-foreground"}`}
+                  className={`relative px-4 py-2 text-sm transition-colors ${
+                    activeSection === link.href
+                      ? "text-foreground"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
                 >
                   {activeSection === link.href && (
                     <m.span
@@ -1090,6 +1112,7 @@ function Navbar({
                 </a>
               ))}
             </div>
+
             <div className="hidden md:flex items-center gap-3">
               <m.button
                 onClick={toggleTheme}
@@ -1097,6 +1120,7 @@ function Navbar({
                 whileHover={{ scale: 1.1, rotate: 15 }}
                 whileTap={{ scale: 0.9 }}
                 aria-label="Toggle theme"
+                suppressHydrationWarning
               >
                 <AnimatePresence mode="wait">
                   {theme === "dark" ? (
@@ -1125,21 +1149,26 @@ function Navbar({
                 className="px-5 py-2.5 bg-foreground text-background rounded-full text-sm font-medium hover:opacity-90 transition-opacity flex items-center gap-2"
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
+                suppressHydrationWarning
               >
                 Contact <ArrowRight size={16} />
               </m.button>
             </div>
+
+            {/* Mobile hamburger */}
             <m.button
               onClick={() => setMobileMenuOpen(true)}
               className="md:hidden w-11 h-11 rounded-xl bg-secondary/80 flex items-center justify-center"
               whileTap={{ scale: 0.9 }}
               aria-label="Open menu"
+              suppressHydrationWarning
             >
               <Menu size={20} />
             </m.button>
           </div>
         </div>
       </m.nav>
+
       <MobileMenu
         isOpen={mobileMenuOpen}
         onClose={() => setMobileMenuOpen(false)}
@@ -1155,11 +1184,15 @@ function Navbar({
 // HERO SECTION
 // ============================================================================
 function HeroSection({ onContactClick }: { onContactClick: () => void }) {
+  const shouldReduceMotion = useReducedMotion();
+  const particles = useMemo(() => Array.from({ length: 8 }, (_, i) => i), []);
+
   return (
     <section
       id="hero"
       className="min-h-screen flex items-center justify-center pt-16 pb-20 md:pb-8 px-4 relative overflow-hidden"
     >
+      {/* Light theme background */}
       <div className="absolute inset-0 dark:hidden">
         <div className="absolute inset-0 bg-linear-to-br from-slate-50 via-white to-slate-100" />
         <div className="absolute inset-0 bg-[linear-gradient(rgba(148,163,184,0.1)_1px,transparent_1px),linear-gradient(90deg,rgba(148,163,184,0.1)_1px,transparent_1px)] bg-size-[40px_40px]" />
@@ -1167,42 +1200,52 @@ function HeroSection({ onContactClick }: { onContactClick: () => void }) {
         <div className="absolute bottom-0 left-0 w-125 h-87.5 bg-linear-to-tr from-slate-200/50 to-blue-50/30 rounded-full blur-3xl" />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_0%,var(--background)_80%)]" />
       </div>
+
+      {/* Dark theme background */}
       <div className="absolute inset-0 hidden dark:block">
         <div className="absolute inset-0 bg-linear-to-br from-zinc-950 via-zinc-900 to-zinc-950" />
         <div className="absolute inset-0 bg-[linear-gradient(rgba(16,185,129,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(16,185,129,0.03)_1px,transparent_1px)] bg-size-[60px_60px]" />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_0%,var(--background)_70%)]" />
-        <m.div
-          className="absolute top-1/4 left-1/4 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl"
-          animate={{ scale: [1, 1.2, 1], x: [0, 50, 0], y: [0, 30, 0] }}
-          transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
-        />
-        <m.div
-          className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl"
-          animate={{ scale: [1.2, 1, 1.2], x: [0, -50, 0], y: [0, -30, 0] }}
-          transition={{
-            duration: 8,
-            repeat: Infinity,
-            ease: "easeInOut",
-            delay: 1,
-          }}
-        />
-        {[...Array(15)].map((_, i) => (
-          <m.div
-            key={i}
-            className="absolute w-1 h-1 bg-emerald-500/30 rounded-full"
-            style={{ left: `${10 + i * 6}%`, top: `${15 + i * 5}%` }}
-            animate={{ y: [0, -30, 0], opacity: [0.3, 0.8, 0.3] }}
-            transition={{
-              duration: 3 + (i % 3),
-              repeat: Infinity,
-              delay: i * 0.3,
-            }}
-          />
-        ))}
+        {!shouldReduceMotion && (
+          <>
+            <m.div
+              className="absolute top-1/4 left-1/4 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl"
+              animate={{ scale: [1, 1.2, 1], x: [0, 50, 0], y: [0, 30, 0] }}
+              transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
+              style={{ willChange: "transform" }}
+            />
+            <m.div
+              className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl"
+              animate={{ scale: [1.2, 1, 1.2], x: [0, -50, 0], y: [0, -30, 0] }}
+              transition={{
+                duration: 8,
+                repeat: Infinity,
+                ease: "easeInOut",
+                delay: 1,
+              }}
+              style={{ willChange: "transform" }}
+            />
+          </>
+        )}
+        {!shouldReduceMotion &&
+          particles.map((i) => (
+            <m.div
+              key={i}
+              className="absolute w-1 h-1 bg-emerald-500/30 rounded-full"
+              style={{ left: `${12 + i * 10}%`, top: `${15 + i * 8}%` }}
+              animate={{ y: [0, -30, 0], opacity: [0.3, 0.8, 0.3] }}
+              transition={{
+                duration: 3 + (i % 3),
+                repeat: Infinity,
+                delay: i * 0.4,
+              }}
+            />
+          ))}
       </div>
 
       <div className="max-w-6xl mx-auto w-full relative z-10">
         <div className="grid lg:grid-cols-2 gap-12 items-center">
+          {/* Text content */}
           <div className="text-center lg:text-left">
             <m.div
               initial={{ opacity: 0, y: 20 }}
@@ -1253,6 +1296,7 @@ function HeroSection({ onContactClick }: { onContactClick: () => void }) {
                 className="group px-6 py-3 bg-foreground text-background rounded-full font-medium hover:opacity-90 transition-all flex items-center gap-2"
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
+                suppressHydrationWarning
               >
                 <Mail size={18} /> Contactează-mă
               </m.button>
@@ -1293,6 +1337,7 @@ function HeroSection({ onContactClick }: { onContactClick: () => void }) {
               </m.a>
             </m.div>
           </div>
+
           <Laptop3D />
         </div>
 
@@ -1304,19 +1349,17 @@ function HeroSection({ onContactClick }: { onContactClick: () => void }) {
         >
           <m.button
             onClick={() => {
-              const aboutSection = document.getElementById("about");
-              if (aboutSection) {
-                const elementPosition =
-                  aboutSection.getBoundingClientRect().top + window.scrollY;
+              const el = document.getElementById("about");
+              if (el)
                 window.scrollTo({
-                  top: elementPosition - 120,
+                  top: el.getBoundingClientRect().top + window.scrollY - 120,
                   behavior: "smooth",
                 });
-              }
             }}
             className="flex flex-col items-center gap-2 text-muted-foreground hover:text-foreground transition-colors"
-            animate={{ y: [0, 8, 0] }}
+            animate={shouldReduceMotion ? {} : { y: [0, 8, 0] }}
             transition={{ duration: 1.5, repeat: Infinity }}
+            suppressHydrationWarning
           >
             <span className="text-xs">Scroll</span>
             <ChevronDown size={20} />
@@ -1328,7 +1371,7 @@ function HeroSection({ onContactClick }: { onContactClick: () => void }) {
 }
 
 // ============================================================================
-// ANIMATED IMAGE with 3D effect
+// ANIMATED IMAGE
 // ============================================================================
 function AnimatedImage({
   src,
@@ -1350,16 +1393,10 @@ function AnimatedImage({
   const handleMouseMove = (e: React.MouseEvent) => {
     if (!ref.current) return;
     const rect = ref.current.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width - 0.5;
-    const y = (e.clientY - rect.top) / rect.height - 0.5;
-    mouseX.set(x * 15);
-    mouseY.set(y * 15);
+    mouseX.set(((e.clientX - rect.left) / rect.width - 0.5) * 15);
+    mouseY.set(((e.clientY - rect.top) / rect.height - 0.5) * 15);
   };
 
-  const handleMouseLeave = () => {
-    mouseX.set(0);
-    mouseY.set(0);
-  };
   const rotateX = useSpring(mouseY, { stiffness: 150, damping: 20 });
   const rotateY = useSpring(mouseX, { stiffness: 150, damping: 20 });
 
@@ -1368,7 +1405,10 @@ function AnimatedImage({
       ref={ref}
       className={`relative overflow-hidden w-full h-full ${className}`}
       onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
+      onMouseLeave={() => {
+        mouseX.set(0);
+        mouseY.set(0);
+      }}
       style={{ perspective: "1000px" }}
       whileHover={{ scale: 1.02 }}
       transition={{ duration: 0.3 }}
@@ -1398,18 +1438,13 @@ function AnimatedImage({
             sizes="(max-width: 768px) 100vw, 50vw"
           />
         )}
-        <m.div
-          className="absolute inset-0 bg-linear-to-tr from-transparent via-white/10 to-transparent opacity-0"
-          whileHover={{ opacity: 1, x: ["100%", "-100%"] }}
-          transition={{ duration: 0.6 }}
-        />
       </m.div>
     </m.div>
   );
 }
 
 // ============================================================================
-// ABOUT SECTION — REDESIGNED STATS
+// ABOUT SECTION
 // ============================================================================
 function AboutSection() {
   const ref = useRef<HTMLDivElement>(null);
@@ -1420,6 +1455,7 @@ function AboutSection() {
   const y = useTransform(scrollYProgress, [0, 1], [100, -100]);
   const scale = useTransform(scrollYProgress, [0, 0.5, 1], [0.8, 1, 0.8]);
   const rotate = useTransform(scrollYProgress, [0, 1], [-5, 5]);
+  const shouldReduceMotion = useReducedMotion();
 
   const statIconMap: Record<
     string,
@@ -1463,14 +1499,17 @@ function AboutSection() {
 
         <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
           {/* Photo */}
-          <m.div style={{ y }} className="relative order-2 lg:order-1">
+          <m.div
+            style={shouldReduceMotion ? {} : { y }}
+            className="relative order-2 lg:order-1"
+          >
             <m.div
-              style={{ scale, rotate }}
+              style={shouldReduceMotion ? {} : { scale, rotate }}
               className="relative aspect-4/5 max-w-md mx-auto"
             >
               <m.div
                 className="absolute -inset-4 border-2 border-emerald-500/20 rounded-2xl"
-                animate={{ rotate: [0, 2, 0, -2, 0] }}
+                animate={shouldReduceMotion ? {} : { rotate: [0, 2, 0, -2, 0] }}
                 transition={{ duration: 10, repeat: Infinity }}
               />
               <div className="relative h-full rounded-2xl overflow-hidden border border-border shadow-2xl">
@@ -1496,14 +1535,22 @@ function AboutSection() {
               </div>
               <m.div
                 className="absolute -top-6 -right-6 w-24 h-24 bg-linear-to-br from-emerald-500/20 to-blue-500/20 rounded-2xl border border-white/10 backdrop-blur-sm flex items-center justify-center"
-                animate={{ y: [0, -10, 0], rotate: [0, 5, 0] }}
+                animate={
+                  shouldReduceMotion
+                    ? {}
+                    : { y: [0, -10, 0], rotate: [0, 5, 0] }
+                }
                 transition={{ duration: 5, repeat: Infinity }}
               >
                 <Code2 size={32} className="text-emerald-500" />
               </m.div>
               <m.div
                 className="absolute -bottom-4 -left-4 w-20 h-20 bg-linear-to-br from-blue-500/20 to-cyan-500/20 rounded-full border border-white/10 backdrop-blur-sm flex items-center justify-center"
-                animate={{ y: [0, 10, 0], rotate: [0, -5, 0] }}
+                animate={
+                  shouldReduceMotion
+                    ? {}
+                    : { y: [0, 10, 0], rotate: [0, -5, 0] }
+                }
                 transition={{ duration: 4, repeat: Infinity, delay: 0.5 }}
               >
                 <Sparkles size={24} className="text-blue-500" />
@@ -1523,7 +1570,6 @@ function AboutSection() {
               {siteConfig.about.description}
             </m.p>
 
-            {/* Stats — redesigned: 3 cards horizontal with icons */}
             <div className="grid grid-cols-3 gap-3 mb-8">
               {siteConfig.about.stats.map((stat, index) => {
                 const StatIcon = statIconMap[stat.icon] || Briefcase;
@@ -1537,7 +1583,6 @@ function AboutSection() {
                     whileHover={{ y: -5, scale: 1.03 }}
                     className="group relative p-4 bg-linear-to-br from-secondary/80 to-secondary/40 rounded-2xl border border-border hover:border-emerald-500/30 transition-all text-center overflow-hidden"
                   >
-                    {/* Subtle glow on hover */}
                     <m.div className="absolute inset-0 bg-emerald-500/5 opacity-0 group-hover:opacity-100 transition-opacity rounded-2xl" />
                     <div className="relative">
                       <div className="w-8 h-8 mx-auto mb-2 bg-emerald-500/10 rounded-lg flex items-center justify-center">
@@ -1555,7 +1600,6 @@ function AboutSection() {
               })}
             </div>
 
-            {/* Tech tags */}
             <m.div
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -1631,15 +1675,6 @@ function ServiceCard({
         animate={{ rotateY: isHovered ? 2 : 0, rotateX: isHovered ? -2 : 0 }}
         transition={{ type: "spring", stiffness: 300, damping: 20 }}
       >
-        <m.div
-          className="absolute inset-0 bg-linear-to-r from-transparent via-white/5 to-transparent -translate-x-full"
-          animate={isHovered ? { x: ["0%", "200%"] } : {}}
-          transition={{
-            duration: 1,
-            repeat: isHovered ? Infinity : 0,
-            repeatDelay: 0.5,
-          }}
-        />
         <div className="p-8 relative">
           <m.div
             className="w-16 h-16 bg-linear-to-br from-emerald-500/20 to-blue-500/20 rounded-2xl flex items-center justify-center mb-6 relative"
@@ -1671,22 +1706,18 @@ function ServiceCard({
             onClick={() => setIsExpanded(!isExpanded)}
             className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 font-medium"
             whileHover={{ x: 5 }}
+            suppressHydrationWarning
           >
             {isExpanded ? "Vezi mai puțin" : "Vezi detalii"}
             <m.span
-              animate={{
-                rotate: isExpanded ? 90 : 0,
-                x: isHovered && !isExpanded ? [0, 3, 0] : 0,
-              }}
-              transition={{
-                duration: 0.3,
-                x: { duration: 0.5, repeat: Infinity },
-              }}
+              animate={{ rotate: isExpanded ? 90 : 0 }}
+              transition={{ duration: 0.3 }}
             >
               <ChevronRight size={18} />
             </m.span>
           </m.button>
         </div>
+
         <AnimatePresence>
           {isExpanded && (
             <m.div
@@ -1714,15 +1745,10 @@ function ServiceCard({
                       transition={{ delay: 0.15 + i * 0.1 }}
                       className="flex items-start gap-3 group/feature"
                     >
-                      <m.div
-                        whileHover={{ scale: 1.2, rotate: 360 }}
-                        transition={{ duration: 0.3 }}
-                      >
-                        <CheckCircle2
-                          size={18}
-                          className="text-emerald-500 mt-0.5 shrink-0"
-                        />
-                      </m.div>
+                      <CheckCircle2
+                        size={18}
+                        className="text-emerald-500 mt-0.5 shrink-0"
+                      />
                       <span className="text-sm text-foreground group-hover/feature:text-emerald-500 transition-colors">
                         {feature}
                       </span>
@@ -1730,18 +1756,13 @@ function ServiceCard({
                   ))}
                 </div>
                 <m.div
-                  className="flex items-center gap-2 mb-6 p-4 bg-blue-500/10 dark:bg-emerald-500/10 rounded-xl relative overflow-hidden"
+                  className="flex items-center gap-2 mb-6 p-4 bg-blue-500/10 dark:bg-emerald-500/10 rounded-xl"
                   initial={{ scale: 0.95, opacity: 0 }}
                   animate={{ scale: 1, opacity: 1 }}
                   transition={{ delay: 0.3 }}
                 >
-                  <m.div
-                    className="absolute inset-0 bg-blue-500/10 dark:bg-emerald-500/10"
-                    animate={{ opacity: [0.5, 0.2, 0.5] }}
-                    transition={{ duration: 2, repeat: Infinity }}
-                  />
-                  <Clock size={18} className="text-emerald-500 relative z-10" />
-                  <span className="font-semibold text-foreground relative z-10">
+                  <Clock size={18} className="text-emerald-500" />
+                  <span className="font-semibold text-foreground">
                     {service.pricing}
                   </span>
                 </m.div>
@@ -1753,6 +1774,7 @@ function ServiceCard({
                   initial={{ y: 20, opacity: 0 }}
                   animate={{ y: 0, opacity: 1 }}
                   transition={{ delay: 0.4 }}
+                  suppressHydrationWarning
                 >
                   <m.div
                     className="absolute inset-0 bg-linear-to-r from-transparent via-white/20 to-transparent"
@@ -1785,29 +1807,34 @@ function ServiceCard({
 // SERVICES SECTION
 // ============================================================================
 function ServicesSection({ onContactClick }: { onContactClick: () => void }) {
+  const shouldReduceMotion = useReducedMotion();
   return (
     <section id="services" className="py-24 px-4 relative overflow-hidden">
       <div className="absolute inset-0 dark:hidden">
         <div className="absolute inset-0 bg-linear-to-br from-slate-100/80 via-white to-slate-50" />
         <div className="absolute inset-0 bg-[linear-gradient(rgba(148,163,184,0.08)_1px,transparent_1px),linear-gradient(90deg,rgba(148,163,184,0.08)_1px,transparent_1px)] bg-size-[40px_40px]" />
-        <div className="absolute top-0 right-0 w-100 h-100 bg-linear-to-bl from-blue-100/40 to-transparent rounded-full blur-3xl" />
-        <div className="absolute bottom-0 left-0 w-87.5 h-87.5 bg-linear-to-tr from-slate-200/50 to-transparent rounded-full blur-3xl" />
       </div>
       <div className="absolute inset-0 hidden dark:block">
         <div className="absolute inset-0 bg-secondary/30" />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(16,185,129,0.1),transparent_50%)]" />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,rgba(59,130,246,0.1),transparent_50%)]" />
       </div>
-      <m.div
-        className="absolute top-20 right-20 w-64 h-64 border border-emerald-500/10 rounded-full"
-        animate={{ rotate: 360 }}
-        transition={{ duration: 30, repeat: Infinity, ease: "linear" }}
-      />
-      <m.div
-        className="absolute bottom-20 left-20 w-48 h-48 border border-blue-500/10 rounded-full"
-        animate={{ rotate: -360 }}
-        transition={{ duration: 25, repeat: Infinity, ease: "linear" }}
-      />
+      {!shouldReduceMotion && (
+        <>
+          <m.div
+            className="absolute top-20 right-20 w-64 h-64 border border-emerald-500/10 rounded-full"
+            animate={{ rotate: 360 }}
+            transition={{ duration: 30, repeat: Infinity, ease: "linear" }}
+            style={{ willChange: "transform" }}
+          />
+          <m.div
+            className="absolute bottom-20 left-20 w-48 h-48 border border-blue-500/10 rounded-full"
+            animate={{ rotate: -360 }}
+            transition={{ duration: 25, repeat: Infinity, ease: "linear" }}
+            style={{ willChange: "transform" }}
+          />
+        </>
+      )}
 
       <div className="max-w-6xl mx-auto relative">
         <m.div
@@ -1817,23 +1844,12 @@ function ServicesSection({ onContactClick }: { onContactClick: () => void }) {
           transition={{ duration: 0.6 }}
           className="text-center mb-16"
         >
-          <m.span
-            className="text-sm font-mono text-emerald-600 dark:text-emerald-400 mb-4 block"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-          >
+          <span className="text-sm font-mono text-emerald-600 dark:text-emerald-400 mb-4 block">
             02. SERVICII
-          </m.span>
-          <m.h2
-            className="text-3xl sm:text-4xl font-bold text-foreground mb-4"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.1 }}
-          >
+          </span>
+          <h2 className="text-3xl sm:text-4xl font-bold text-foreground mb-4">
             Ce ofer?
-          </m.h2>
+          </h2>
           <m.div
             className="w-20 h-1 bg-linear-to-r from-emerald-500 to-blue-500 mx-auto rounded-full"
             initial={{ scaleX: 0 }}
@@ -1841,16 +1857,10 @@ function ServicesSection({ onContactClick }: { onContactClick: () => void }) {
             viewport={{ once: true }}
             transition={{ delay: 0.2, duration: 0.5 }}
           />
-          <m.p
-            className="mt-4 text-muted-foreground max-w-2xl mx-auto"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.3 }}
-          >
+          <p className="mt-4 text-muted-foreground max-w-2xl mx-auto">
             Servicii personalizate pentru a te ajuta să înveți programare sau
             să-ți construiești prezența online
-          </m.p>
+          </p>
         </m.div>
 
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -1864,7 +1874,6 @@ function ServicesSection({ onContactClick }: { onContactClick: () => void }) {
           ))}
         </div>
 
-        {/* Fixed Romanian labels */}
         <m.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -1919,16 +1928,10 @@ function ProjectCard({
       onHoverStart={() => setIsHovered(true)}
       onHoverEnd={() => setIsHovered(false)}
       className="group relative overflow-hidden rounded-2xl border border-border bg-card hover:border-blue-500/50 dark:hover:border-emerald-500/50 transition-all duration-500 shadow-sm hover:shadow-lg dark:shadow-none"
-      style={{ perspective: "1000px" }}
     >
       <m.div
         className={`absolute inset-0 bg-linear-to-br ${project.color}`}
         animate={{ opacity: isHovered ? 1 : 0 }}
-        transition={{ duration: 0.3 }}
-      />
-      <m.div
-        className="absolute -inset-px bg-linear-to-r from-emerald-500 via-blue-500 to-emerald-500 rounded-2xl opacity-0 blur-sm"
-        animate={{ opacity: isHovered ? 0.5 : 0 }}
         transition={{ duration: 0.3 }}
       />
 
@@ -1978,24 +1981,16 @@ function ProjectCard({
             <Github size={18} />
           </m.a>
         </m.div>
-        <m.div
-          className="absolute top-4 left-4 flex flex-wrap gap-2"
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.3, delay: index * 0.1 }}
-        >
-          {project.tags.slice(0, 2).map((tag, i) => (
-            <m.span
+        <div className="absolute top-4 left-4 flex flex-wrap gap-2">
+          {project.tags.slice(0, 2).map((tag) => (
+            <span
               key={tag}
               className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider bg-black/60 backdrop-blur-md border border-white/10 rounded-md text-white shadow-xl"
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 0.2 + i * 0.05 }}
             >
               {tag}
-            </m.span>
+            </span>
           ))}
-        </m.div>
+        </div>
       </div>
 
       <div className="relative p-6">
@@ -2013,11 +2008,6 @@ function ProjectCard({
             <m.span
               key={tag}
               className="px-3 py-1 text-xs bg-secondary rounded-full text-muted-foreground"
-              whileHover={{
-                scale: 1.05,
-                backgroundColor: "var(--emerald-500)",
-                color: "white",
-              }}
               initial={{ opacity: 0, y: 10 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
@@ -2028,11 +2018,6 @@ function ProjectCard({
           ))}
         </div>
       </div>
-      <m.div
-        className="absolute top-0 right-0 w-32 h-32 bg-linear-to-bl from-emerald-500/20 to-transparent"
-        animate={{ scale: isHovered ? 1.5 : 1, opacity: isHovered ? 0.8 : 0.4 }}
-        transition={{ duration: 0.5 }}
-      />
     </m.div>
   );
 }
@@ -2051,11 +2036,6 @@ function ProjectsSection() {
         <div className="absolute bottom-0 left-1/4 w-96 h-96 bg-emerald-500/5 rounded-full blur-3xl" />
         <div className="absolute top-1/4 right-0 w-64 h-64 bg-blue-500/5 rounded-full blur-3xl" />
       </div>
-      <m.div
-        className="absolute top-0 left-1/3 w-px h-full bg-linear-to-b from-transparent via-emerald-500/20 to-transparent"
-        animate={{ opacity: [0.2, 0.5, 0.2] }}
-        transition={{ duration: 3, repeat: Infinity }}
-      />
 
       <div className="max-w-6xl mx-auto relative">
         <m.div
@@ -2065,23 +2045,12 @@ function ProjectsSection() {
           transition={{ duration: 0.6 }}
           className="text-center mb-16"
         >
-          <m.span
-            className="text-sm font-mono text-emerald-600 dark:text-emerald-400 mb-4 block"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-          >
+          <span className="text-sm font-mono text-emerald-600 dark:text-emerald-400 mb-4 block">
             03. PORTOFOLIU
-          </m.span>
-          <m.h2
-            className="text-3xl sm:text-4xl font-bold text-foreground mb-4"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.1 }}
-          >
+          </span>
+          <h2 className="text-3xl sm:text-4xl font-bold text-foreground mb-4">
             Proiecte Recente
-          </m.h2>
+          </h2>
           <m.div
             className="w-20 h-1 bg-linear-to-r from-emerald-500 to-blue-500 mx-auto rounded-full"
             initial={{ scaleX: 0 }}
@@ -2089,22 +2058,18 @@ function ProjectsSection() {
             viewport={{ once: true }}
             transition={{ delay: 0.2, duration: 0.5 }}
           />
-          <m.p
-            className="mt-4 text-muted-foreground max-w-2xl mx-auto"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.3 }}
-          >
+          <p className="mt-4 text-muted-foreground max-w-2xl mx-auto">
             O selecție de proiecte care demonstrează abilitățile mele în
             dezvoltarea web modernă
-          </m.p>
+          </p>
         </m.div>
+
         <div className="grid md:grid-cols-2 gap-8">
           {siteConfig.projects.map((project, index) => (
             <ProjectCard key={project.title} project={project} index={index} />
           ))}
         </div>
+
         <m.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -2116,7 +2081,7 @@ function ProjectsSection() {
             href={siteConfig.social.github}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-6 py-3 border border-border rounded-full text-muted-foreground hover:text-foreground hover:border-emerald-500/30 transition-colors group"
+            className="inline-flex items-center gap-2 px-6 py-3 border border-border rounded-full text-muted-foreground hover:text-foreground hover:border-emerald-500/30 transition-colors"
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
           >
@@ -2172,6 +2137,7 @@ function ContactSection({ onContactClick }: { onContactClick: () => void }) {
             className="group px-10 py-5 bg-foreground text-background rounded-full font-semibold text-lg hover:opacity-90 transition-opacity inline-flex items-center gap-3"
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
+            suppressHydrationWarning
           >
             <Mail size={22} />
             Trimite un Mesaj
@@ -2182,6 +2148,7 @@ function ContactSection({ onContactClick }: { onContactClick: () => void }) {
               <ArrowRight size={22} />
             </m.span>
           </m.button>
+
           <m.div
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
@@ -2211,21 +2178,14 @@ function ContactSection({ onContactClick }: { onContactClick: () => void }) {
 }
 
 // ============================================================================
-// FOOTER — REDESIGNED for mobile
+// FOOTER
 // ============================================================================
 function Footer() {
-  const whatsappIcon = (
-    <svg viewBox="0 0 24 24" fill="currentColor">
-      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z" />
-    </svg>
-  );
-
   return (
     <footer className="py-12 px-4 border-t border-border bg-secondary/20">
       <div className="max-w-6xl mx-auto">
-        {/* ── MOBILE layout ── */}
+        {/* Mobile layout */}
         <div className="md:hidden space-y-6 mb-8">
-          {/* Logo + tagline */}
           <div>
             <span className="text-2xl font-bold">
               SR<span className="text-emerald-500">.</span>
@@ -2235,8 +2195,6 @@ function Footer() {
               programării.
             </p>
           </div>
-
-          {/* Social icons row */}
           <div className="flex gap-3">
             <a
               href={siteConfig.social.github}
@@ -2263,11 +2221,9 @@ function Footer() {
               className="w-10 h-10 rounded-xl bg-secondary flex items-center justify-center text-emerald-500 hover:text-emerald-400 transition-colors"
               aria-label="WhatsApp"
             >
-              <div className="w-4 h-4">{whatsappIcon}</div>
+              <WhatsAppIcon size={18} />
             </a>
           </div>
-
-          {/* Nav links as horizontal pills */}
           <div>
             <p className="text-xs text-muted-foreground/60 uppercase tracking-wider mb-2 font-mono">
               Navigare
@@ -2284,8 +2240,6 @@ function Footer() {
               ))}
             </div>
           </div>
-
-          {/* Contact row */}
           <div>
             <p className="text-xs text-muted-foreground/60 uppercase tracking-wider mb-2 font-mono">
               Contact
@@ -2309,7 +2263,7 @@ function Footer() {
           </div>
         </div>
 
-        {/* ── DESKTOP layout (original, preserved) ── */}
+        {/* Desktop layout */}
         <div className="hidden md:grid md:grid-cols-4 gap-8 mb-8">
           <div className="md:col-span-2">
             <div className="flex items-center gap-2 mb-4">
@@ -2348,7 +2302,7 @@ function Footer() {
                 className="p-2 rounded-full hover:bg-secondary text-muted-foreground hover:text-foreground transition-colors"
                 aria-label="WhatsApp"
               >
-                <div className="w-4.5 h-4.5">{whatsappIcon}</div>
+                <WhatsAppIcon size={18} />
               </a>
             </div>
           </div>
@@ -2395,21 +2349,23 @@ function Footer() {
                   rel="noopener noreferrer"
                   className="text-muted-foreground hover:text-foreground transition-colors flex items-center gap-2"
                 >
-                  <div className="w-3.5 h-3.5">{whatsappIcon}</div>WhatsApp
+                  <WhatsAppIcon size={14} />
+                  WhatsApp
                 </a>
               </li>
             </ul>
           </div>
         </div>
 
-        {/* ── Bottom bar ── */}
+        {/* Bottom bar */}
         <div className="pt-8 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-4">
           <p className="text-xs text-muted-foreground text-center sm:text-left">
             © {new Date().getFullYear()} Ștefan Ionuț Răzvan. Construit cu
             Next.js. Toate drepturile rezervate.
           </p>
-          <div className="flex items-center gap-4 text-xs text-muted-foreground">
-            <span>Made with ❤️ in Constanța</span>
+          <div className="flex items-center gap-1.5 text-xs text-muted-foreground font-mono">
+            <MapPin size={12} className="text-emerald-500" />
+            <span>43°44′N · 28°38′E — Constanța</span>
           </div>
         </div>
       </div>
@@ -2458,51 +2414,64 @@ function ContactModal({
                 whileHover={{ rotate: 90 }}
                 whileTap={{ scale: 0.9 }}
                 aria-label="Close modal"
+                suppressHydrationWarning
               >
                 <X size={24} />
               </m.button>
             </div>
             <div className="flex flex-col gap-3">
-              <m.a
-                href={`mailto:${siteConfig.email}`}
-                className="flex items-center gap-4 p-4 bg-secondary/50 rounded-2xl border border-border hover:border-blue-500/30 dark:hover:border-emerald-500/30 transition-all group"
-                whileHover={{ scale: 1.02, x: 5 }}
-                whileTap={{ scale: 0.98 }}
-              >
-                <div className="w-12 h-12 bg-foreground/10 rounded-xl flex items-center justify-center group-hover:bg-blue-500/20 dark:group-hover:bg-emerald-500/20 transition-colors">
-                  <Mail size={24} className="text-foreground" />
-                </div>
-                <div className="flex-1">
-                  <div className="font-semibold text-foreground">Email</div>
-                  <div className="text-sm text-muted-foreground">
-                    {siteConfig.email}
+              {[
+                {
+                  href: `mailto:${siteConfig.email}`,
+                  icon: <Mail size={24} className="text-foreground" />,
+                  label: "Email",
+                  sub: siteConfig.email,
+                  className:
+                    "bg-secondary/50 border-border hover:border-blue-500/30 dark:hover:border-emerald-500/30",
+                  iconBg:
+                    "bg-foreground/10 group-hover:bg-blue-500/20 dark:group-hover:bg-emerald-500/20",
+                  arrow:
+                    "text-muted-foreground group-hover:text-blue-500 dark:group-hover:text-emerald-500",
+                },
+                {
+                  href: `tel:${siteConfig.phone}`,
+                  icon: <Phone size={24} className="text-foreground" />,
+                  label: "Telefon",
+                  sub: siteConfig.phone,
+                  className:
+                    "bg-secondary/50 border-border hover:border-blue-500/30 dark:hover:border-emerald-500/30",
+                  iconBg:
+                    "bg-foreground/10 group-hover:bg-blue-500/20 dark:group-hover:bg-emerald-500/20",
+                  arrow:
+                    "text-muted-foreground group-hover:text-blue-500 dark:group-hover:text-emerald-500",
+                },
+              ].map((item) => (
+                <m.a
+                  key={item.label}
+                  href={item.href}
+                  className={`flex items-center gap-4 p-4 rounded-2xl border transition-all group ${item.className}`}
+                  whileHover={{ scale: 1.02, x: 5 }}
+                  whileTap={{ scale: 0.98 }}
+                >
+                  <div
+                    className={`w-12 h-12 rounded-xl flex items-center justify-center transition-colors ${item.iconBg}`}
+                  >
+                    {item.icon}
                   </div>
-                </div>
-                <ArrowRight
-                  size={20}
-                  className="text-muted-foreground group-hover:text-blue-500 dark:group-hover:text-emerald-500 transition-colors"
-                />
-              </m.a>
-              <m.a
-                href={`tel:${siteConfig.phone}`}
-                className="flex items-center gap-4 p-4 bg-secondary/50 rounded-2xl border border-border hover:border-blue-500/30 dark:hover:border-emerald-500/30 transition-all group"
-                whileHover={{ scale: 1.02, x: 5 }}
-                whileTap={{ scale: 0.98 }}
-              >
-                <div className="w-12 h-12 bg-foreground/10 rounded-xl flex items-center justify-center group-hover:bg-blue-500/20 dark:group-hover:bg-emerald-500/20 transition-colors">
-                  <Phone size={24} className="text-foreground" />
-                </div>
-                <div className="flex-1">
-                  <div className="font-semibold text-foreground">Telefon</div>
-                  <div className="text-sm text-muted-foreground">
-                    {siteConfig.phone}
+                  <div className="flex-1">
+                    <div className="font-semibold text-foreground">
+                      {item.label}
+                    </div>
+                    <div className="text-sm text-muted-foreground">
+                      {item.sub}
+                    </div>
                   </div>
-                </div>
-                <ArrowRight
-                  size={20}
-                  className="text-muted-foreground group-hover:text-blue-500 dark:group-hover:text-emerald-500 transition-colors"
-                />
-              </m.a>
+                  <ArrowRight
+                    size={20}
+                    className={`transition-colors ${item.arrow}`}
+                  />
+                </m.a>
+              ))}
               <m.a
                 href={`https://wa.me/${siteConfig.whatsapp}`}
                 target="_blank"
@@ -2512,9 +2481,7 @@ function ContactModal({
                 whileTap={{ scale: 0.98 }}
               >
                 <div className="w-12 h-12 bg-emerald-500 rounded-xl flex items-center justify-center">
-                  <svg viewBox="0 0 24 24" width="24" height="24" fill="white">
-                    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z" />
-                  </svg>
+                  <WhatsAppIcon size={24} className="text-white" />
                 </div>
                 <div className="flex-1">
                   <div className="font-semibold text-emerald-600 dark:text-emerald-400">
@@ -2570,39 +2537,32 @@ function WhatsAppFAB() {
         whileTap={{ scale: 0.9 }}
       >
         <span className="absolute w-full h-full rounded-full bg-emerald-500 animate-ping opacity-30" />
-        <svg viewBox="0 0 24 24" width="28" height="28" fill="white">
-          <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z" />
-        </svg>
+        <WhatsAppIcon size={28} className="text-white" />
       </m.div>
     </m.a>
   );
 }
 
 // ============================================================================
-// MAIN PAGE
+// MAIN PAGE — fixed hydration: no blocking spinner, renders immediately
 // ============================================================================
 export default function PortfolioPage() {
   const { theme, toggleTheme, mounted } = useTheme();
   const [contactModalOpen, setContactModalOpen] = useState(false);
 
-  if (!mounted) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <m.div
-          className="w-10 h-10 border-2 border-emerald-500/30 border-t-emerald-500 rounded-full"
-          animate={{ rotate: 360 }}
-          transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-        />
-      </div>
-    );
-  }
-
   return (
     <LazyMotion features={domAnimation}>
-      <main className="min-h-screen bg-background text-foreground relative">
+      <main
+        className="min-h-screen bg-background text-foreground relative"
+        suppressHydrationWarning
+      >
+        {/* Subtle grid overlay */}
         <div className="fixed inset-0 pointer-events-none dark:hidden">
           <div className="absolute inset-0 bg-[linear-gradient(rgba(148,163,184,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(148,163,184,0.05)_1px,transparent_1px)] bg-size-[32px_32px]" />
         </div>
+
+        <ScrollProgressBar />
+
         <Navbar
           theme={theme}
           toggleTheme={toggleTheme}
