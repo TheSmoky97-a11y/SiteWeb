@@ -165,7 +165,7 @@ const terminalCommands = {
   help: {
     description: "Afișează toate comenzile disponibile",
     response: `
-╔═════════════════════════════════════════���══╗
+╔═════════════════════════════════════════�����══╗
 ║     COMENZI DISPONIBILE - C++ Terminal     ║
 ╠════════════════════════════════════════════╣
 ║  help        - Afișează acest meniu        ║
@@ -727,6 +727,57 @@ function InteractiveTerminal({ isMobile }: { isMobile: boolean }) {
 }
 
 // ============================================================================
+// MOBILE HERO VISUAL - Lightweight alternative to Laptop3D for mobile
+// ============================================================================
+function MobileHeroVisual() {
+  return (
+    <div className="relative w-full max-w-sm mx-auto mt-8">
+      {/* Simple code card without heavy animations */}
+      <div className="relative bg-zinc-900 rounded-2xl border border-zinc-700/50 p-4 shadow-2xl">
+        {/* Terminal header */}
+        <div className="flex items-center gap-2 mb-3 pb-2 border-b border-zinc-700/50">
+          <div className="w-2.5 h-2.5 rounded-full bg-red-500/80" />
+          <div className="w-2.5 h-2.5 rounded-full bg-yellow-500/80" />
+          <div className="w-2.5 h-2.5 rounded-full bg-green-500/80" />
+          <span className="ml-2 text-zinc-500 text-xs flex items-center gap-1">
+            <Terminal size={12} />
+            developer.cpp
+          </span>
+        </div>
+        {/* Static code display */}
+        <div className="font-mono text-xs space-y-1.5 text-zinc-300">
+          <div>
+            <span className="text-pink-400">class</span>{" "}
+            <span className="text-cyan-400">Developer</span>{" "}
+            <span className="text-zinc-500">{"{"}</span>
+          </div>
+          <div className="pl-4">
+            <span className="text-emerald-400">skills</span>
+            <span className="text-zinc-500">:</span>{" "}
+            <span className="text-amber-300">{'"React, Node.js, C++"'}</span>
+          </div>
+          <div className="pl-4">
+            <span className="text-emerald-400">passion</span>
+            <span className="text-zinc-500">:</span>{" "}
+            <span className="text-amber-300">{'"Teaching & Coding"'}</span>
+          </div>
+          <div className="pl-4">
+            <span className="text-emerald-400">status</span>
+            <span className="text-zinc-500">:</span>{" "}
+            <span className="text-amber-300">{'"Available"'}</span>
+          </div>
+          <div>
+            <span className="text-zinc-500">{"}"};</span>
+          </div>
+        </div>
+        {/* Decorative glow */}
+        <div className="absolute -inset-1 bg-emerald-500/10 rounded-2xl blur-xl -z-10" />
+      </div>
+    </div>
+  );
+}
+
+// ============================================================================
 // 3D LAPTOP COMPONENT
 // ============================================================================
 function Laptop3D() {
@@ -977,7 +1028,7 @@ function MobileMenu({
 }
 
 // ============================================================================
-// NAVBAR
+// NAVBAR - Optimized: reduced animations on mobile
 // ============================================================================
 function Navbar({
   theme,
@@ -991,8 +1042,12 @@ function Navbar({
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("#hero");
+  const [isMobile, setIsMobile] = useState(true);
 
   useEffect(() => {
+    const checkMobile = () => setIsMobile(window.innerWidth < 768);
+    checkMobile();
+
     const handleScroll = throttle(() => {
       setIsScrolled(window.scrollY > 50);
       const sections = [...siteConfig.navLinks]
@@ -1008,15 +1063,16 @@ function Navbar({
     }, 100) as () => void;
 
     window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+    window.addEventListener("resize", checkMobile, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("resize", checkMobile);
+    };
   }, []);
 
   return (
     <>
-      <m.nav
-        initial={{ y: -100 }}
-        animate={{ y: 0 }}
-        transition={{ duration: 0.5 }}
+      <nav
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
           isScrolled
             ? "bg-background/80 backdrop-blur-lg border-b border-border shadow-sm"
@@ -1025,13 +1081,12 @@ function Navbar({
       >
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="flex items-center justify-between h-16 md:h-20">
-            <m.a
+            <a
               href="#hero"
-              className="relative text-xl md:text-2xl font-bold text-foreground"
-              whileHover={{ scale: 1.05 }}
+              className="relative text-xl md:text-2xl font-bold text-foreground hover:scale-105 transition-transform"
             >
               SR<span className="text-emerald-500">.</span>
-            </m.a>
+            </a>
 
             <div className="hidden md:flex items-center gap-1">
               {siteConfig.navLinks.map((link) => (
@@ -1061,56 +1116,31 @@ function Navbar({
             </div>
 
             <div className="hidden md:flex items-center gap-3">
-              <m.button
+              <button
                 onClick={toggleTheme}
-                className="p-2.5 rounded-full bg-secondary/80 hover:bg-secondary transition-colors"
-                whileHover={{ scale: 1.1, rotate: 15 }}
-                whileTap={{ scale: 0.9 }}
+                className="p-2.5 rounded-full bg-secondary/80 hover:bg-secondary transition-colors hover:scale-110 hover:rotate-12 active:scale-90"
                 aria-label="Toggle theme"
               >
-                <AnimatePresence mode="wait">
-                  {theme === "dark" ? (
-                    <m.div
-                      key="sun"
-                      initial={{ rotate: -90, opacity: 0 }}
-                      animate={{ rotate: 0, opacity: 1 }}
-                      exit={{ rotate: 90, opacity: 0 }}
-                    >
-                      <Sun size={18} />
-                    </m.div>
-                  ) : (
-                    <m.div
-                      key="moon"
-                      initial={{ rotate: 90, opacity: 0 }}
-                      animate={{ rotate: 0, opacity: 1 }}
-                      exit={{ rotate: -90, opacity: 0 }}
-                    >
-                      <Moon size={18} />
-                    </m.div>
-                  )}
-                </AnimatePresence>
-              </m.button>
-              <m.button
+                {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
+              </button>
+              <button
                 onClick={onContactClick}
-                className="px-5 py-2.5 bg-foreground text-background rounded-full text-sm font-medium hover:opacity-90 transition-opacity flex items-center gap-2"
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
+                className="px-5 py-2.5 bg-foreground text-background rounded-full text-sm font-medium hover:opacity-90 transition-all hover:scale-105 active:scale-95 flex items-center gap-2"
               >
                 Contact <ArrowRight size={16} />
-              </m.button>
+              </button>
             </div>
 
-            <m.button
+            <button
               onClick={() => setMobileMenuOpen(true)}
-              className="md:hidden w-11 h-11 rounded-xl bg-secondary/80 flex items-center justify-center"
-              whileTap={{ scale: 0.9 }}
+              className="md:hidden w-11 h-11 rounded-xl bg-secondary/80 flex items-center justify-center active:scale-90 transition-transform"
               aria-label="Open menu"
             >
               <Menu size={20} />
-            </m.button>
+            </button>
           </div>
         </div>
-      </m.nav>
+      </nav>
 
       <MobileMenu
         isOpen={mobileMenuOpen}
@@ -1124,11 +1154,11 @@ function Navbar({
 }
 
 // ============================================================================
-// HERO SECTION
+// HERO SECTION - Optimized for mobile INP/LCP
 // ============================================================================
 function HeroSection({ onContactClick }: { onContactClick: () => void }) {
   const shouldReduceMotion = useReducedMotion();
-  const [isMobile, setIsMobile] = useState(false);
+  const [isMobile, setIsMobile] = useState(true); // Default to true for SSR
 
   useEffect(() => {
     const checkMobile = () => setIsMobile(window.innerWidth < 768);
@@ -1211,7 +1241,10 @@ function HeroSection({ onContactClick }: { onContactClick: () => void }) {
               className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-500/10 border border-blue-500/20 text-sm text-blue-600 dark:bg-emerald-500/10 dark:border-emerald-500/20 dark:text-emerald-400 mb-6"
             >
               <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 dark:bg-emerald-400 opacity-75" />
+                {/* Static dot on mobile, animated on desktop */}
+                {!isMobile && (
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 dark:bg-emerald-400 opacity-75" />
+                )}
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-blue-500 dark:bg-emerald-500" />
               </span>
               Disponibil pentru proiecte și meditații
@@ -1248,22 +1281,18 @@ function HeroSection({ onContactClick }: { onContactClick: () => void }) {
               transition={{ duration: 0.5, delay: 0.4 }}
               className="flex flex-wrap justify-center lg:justify-start gap-4"
             >
-              <m.button
+              <button
                 onClick={onContactClick}
-                className="group px-6 py-3 bg-foreground text-background rounded-full font-medium hover:opacity-90 transition-all flex items-center gap-2"
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
+                className="group px-6 py-3 bg-foreground text-background rounded-full font-medium hover:opacity-90 transition-all flex items-center gap-2 hover:scale-105 active:scale-95"
               >
                 <Mail size={18} /> Contactează-mă
-              </m.button>
-              <m.a
+              </button>
+              <a
                 href="#projects"
-                className="px-6 py-3 border border-border rounded-full font-medium hover:bg-secondary transition-colors flex items-center gap-2"
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
+                className="px-6 py-3 border border-border rounded-full font-medium hover:bg-secondary transition-all flex items-center gap-2 hover:scale-105 active:scale-95"
               >
                 Vezi Proiecte <ExternalLink size={18} />
-              </m.a>
+              </a>
             </m.div>
             <m.div
               initial={{ opacity: 0 }}
@@ -1271,29 +1300,32 @@ function HeroSection({ onContactClick }: { onContactClick: () => void }) {
               transition={{ duration: 0.5, delay: 0.6 }}
               className="flex justify-center lg:justify-start gap-4 mt-8"
             >
-              <m.a
+              <a
                 href={siteConfig.social.github}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-3 rounded-full bg-secondary/50 hover:bg-secondary transition-colors text-muted-foreground hover:text-foreground"
-                whileHover={{ scale: 1.1, y: -3 }}
+                className="p-3 rounded-full bg-secondary/50 hover:bg-secondary transition-all text-muted-foreground hover:text-foreground hover:scale-110 hover:-translate-y-1"
                 aria-label="GitHub"
               >
                 <Github size={22} />
-              </m.a>
-              <m.a
+              </a>
+              <a
                 href={siteConfig.social.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-3 rounded-full bg-secondary/50 hover:bg-secondary transition-colors text-muted-foreground hover:text-foreground"
-                whileHover={{ scale: 1.1, y: -3 }}
+                className="p-3 rounded-full bg-secondary/50 hover:bg-secondary transition-all text-muted-foreground hover:text-foreground hover:scale-110 hover:-translate-y-1"
                 aria-label="LinkedIn"
               >
                 <Linkedin size={22} />
-              </m.a>
+              </a>
             </m.div>
           </div>
-          <Laptop3D />
+          {/* Show Laptop3D only on desktop, simple image on mobile */}
+          {isMobile ? (
+            <MobileHeroVisual />
+          ) : (
+            <Laptop3D />
+          )}
         </div>
 
         <m.div
