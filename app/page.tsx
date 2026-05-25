@@ -165,7 +165,7 @@ const terminalCommands = {
   help: {
     description: "Afișează toate comenzile disponibile",
     response: `
-╔═════════════════════════════════════════�����══╗
+╔═════════════════════════════════════════�������══╗
 ║     COMENZI DISPONIBILE - C++ Terminal     ║
 ╠════════════════════════════════════════════╣
 ║  help        - Afișează acest meniu        ║
@@ -778,25 +778,25 @@ function MobileHeroVisual() {
 }
 
 // ============================================================================
-// 3D LAPTOP COMPONENT
+// 3D LAPTOP COMPONENT - Optimized: no 3D transforms on mobile for performance
 // ============================================================================
 function Laptop3D() {
   const ref = useRef<HTMLDivElement>(null);
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
-  const [isMobile, setIsMobile] = useState(false);
+  const [isMobile, setIsMobile] = useState(true); // Default true for SSR
   const shouldReduceMotion = useReducedMotion();
 
   useEffect(() => {
-    setIsMobile(window.innerWidth < 768);
-    const handleResize = () => setIsMobile(window.innerWidth < 768);
-    window.addEventListener("resize", handleResize, { passive: true });
-    return () => window.removeEventListener("resize", handleResize);
+    const checkMobile = () => setIsMobile(window.innerWidth < 768);
+    checkMobile();
+    window.addEventListener("resize", checkMobile, { passive: true });
+    return () => window.removeEventListener("resize", checkMobile);
   }, []);
 
   useEffect(() => {
-    if (shouldReduceMotion) return;
+    // Skip mouse tracking on mobile for performance
+    if (shouldReduceMotion || isMobile) return;
     const handleMouseMove = throttle((e: unknown) => {
-      if (window.innerWidth < 768) return;
       const event = e as MouseEvent;
       setMousePos({
         x: (event.clientX / window.innerWidth - 0.5) * 20,
@@ -805,26 +805,31 @@ function Laptop3D() {
     }, 16);
     window.addEventListener("mousemove", handleMouseMove, { passive: true });
     return () => window.removeEventListener("mousemove", handleMouseMove);
-  }, [shouldReduceMotion]);
+  }, [shouldReduceMotion, isMobile]);
 
   const springConfig = { stiffness: 100, damping: 30 };
-  const rotateX = useSpring(mousePos.y, springConfig);
-  const rotateY = useSpring(-mousePos.x, springConfig);
+  const rotateX = useSpring(isMobile ? 0 : mousePos.y, springConfig);
+  const rotateY = useSpring(isMobile ? 0 : -mousePos.x, springConfig);
+
+  // On mobile: no 3D transforms, just a clean static laptop
+  const laptopStyle = isMobile 
+    ? {} 
+    : { rotateX, rotateY, transformStyle: "preserve-3d" as const };
 
   return (
     <m.div
       ref={ref}
-      className="relative w-full max-w-lg mx-auto isolate"
-      style={{ perspective: "1000px", transformStyle: "preserve-3d" }}
-      initial={{ opacity: 0, y: 50 }}
+      className="relative w-full max-w-lg mx-auto isolate mt-8 lg:mt-0"
+      style={isMobile ? {} : { perspective: "1000px", transformStyle: "preserve-3d" }}
+      initial={{ opacity: 0, y: 30 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.8, delay: 0.3 }}
+      transition={{ duration: 0.6, delay: 0.3 }}
     >
       <m.div
         className="relative"
-        style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
-        animate={shouldReduceMotion ? {} : { y: [0, -10, 0] }}
-        transition={{ y: { duration: 4, repeat: Infinity, ease: "easeInOut" } }}
+        style={laptopStyle}
+        animate={shouldReduceMotion || isMobile ? {} : { y: [0, -8, 0] }}
+        transition={{ y: { duration: 5, repeat: Infinity, ease: "easeInOut" } }}
       >
         <div className="relative bg-linear-to-b from-zinc-800 to-zinc-900 rounded-t-xl p-2 border border-zinc-700/50">
           <div className="absolute top-1 left-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-zinc-700" />
@@ -1320,12 +1325,8 @@ function HeroSection({ onContactClick }: { onContactClick: () => void }) {
               </a>
             </m.div>
           </div>
-          {/* Show Laptop3D only on desktop, simple image on mobile */}
-          {isMobile ? (
-            <MobileHeroVisual />
-          ) : (
-            <Laptop3D />
-          )}
+          {/* Show Laptop3D on all devices */}
+          <Laptop3D />
         </div>
 
         <m.div
