@@ -165,7 +165,7 @@ const terminalCommands = {
   help: {
     description: "Afișează toate comenzile disponibile",
     response: `
-╔════════════════════════════════════════════╗
+╔═════════════════════════════════════════���══╗
 ║     COMENZI DISPONIBILE - C++ Terminal     ║
 ╠════════════════════════════════════════════╣
 ║  help        - Afișează acest meniu        ║
@@ -1128,27 +1128,39 @@ function Navbar({
 // ============================================================================
 function HeroSection({ onContactClick }: { onContactClick: () => void }) {
   const shouldReduceMotion = useReducedMotion();
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const checkMobile = () => setIsMobile(window.innerWidth < 768);
+    checkMobile();
+    window.addEventListener("resize", checkMobile, { passive: true });
+    return () => window.removeEventListener("resize", checkMobile);
+  }, []);
+
+  // Disable heavy animations on mobile for performance
+  const disableHeavyAnimations = isMobile || shouldReduceMotion;
 
   return (
     <section
       id="hero"
       className="min-h-screen flex items-center justify-center pt-16 pb-20 md:pb-8 px-4 relative overflow-hidden"
     >
-      {/* Light background */}
+      {/* Light background - simplified blur on mobile */}
       <div className="absolute inset-0 dark:hidden">
         <div className="absolute inset-0 bg-linear-to-br from-slate-50 via-white to-slate-100" />
         <div className="absolute inset-0 bg-[linear-gradient(rgba(148,163,184,0.1)_1px,transparent_1px),linear-gradient(90deg,rgba(148,163,184,0.1)_1px,transparent_1px)] bg-size-[40px_40px]" />
-        <div className="absolute top-20 right-1/4 w-100 h-100 bg-linear-to-br from-blue-100/60 to-indigo-100/40 rounded-full blur-3xl" />
-        <div className="absolute bottom-0 left-0 w-125 h-87.5 bg-linear-to-tr from-slate-200/50 to-blue-50/30 rounded-full blur-3xl" />
+        <div className="hidden md:block absolute top-20 right-1/4 w-100 h-100 bg-linear-to-br from-blue-100/60 to-indigo-100/40 rounded-full blur-3xl" />
+        <div className="hidden md:block absolute bottom-0 left-0 w-125 h-87.5 bg-linear-to-tr from-slate-200/50 to-blue-50/30 rounded-full blur-3xl" />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_0%,var(--background)_80%)]" />
       </div>
 
-      {/* Dark background */}
+      {/* Dark background - no animated blobs on mobile */}
       <div className="absolute inset-0 hidden dark:block">
         <div className="absolute inset-0 bg-linear-to-br from-zinc-950 via-zinc-900 to-zinc-950" />
         <div className="absolute inset-0 bg-[linear-gradient(rgba(16,185,129,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(16,185,129,0.03)_1px,transparent_1px)] bg-size-[60px_60px]" />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_0%,var(--background)_70%)]" />
-        {!shouldReduceMotion && (
+        {/* Static blobs on mobile, animated on desktop */}
+        {!disableHeavyAnimations ? (
           <>
             <m.div
               className="absolute top-1/4 left-1/4 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl"
@@ -1166,18 +1178,24 @@ function HeroSection({ onContactClick }: { onContactClick: () => void }) {
               }}
             />
           </>
+        ) : (
+          <>
+            <div className="hidden md:block absolute top-1/4 left-1/4 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl" />
+            <div className="hidden md:block absolute bottom-1/4 right-1/4 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl" />
+          </>
         )}
-        {!shouldReduceMotion &&
-          [...Array(15)].map((_, i) => (
+        {/* Floating particles only on desktop */}
+        {!disableHeavyAnimations &&
+          [...Array(8)].map((_, i) => (
             <m.div
               key={i}
               className="absolute w-1 h-1 bg-emerald-500/30 rounded-full"
-              style={{ left: `${10 + i * 6}%`, top: `${15 + i * 5}%` }}
-              animate={{ y: [0, -30, 0], opacity: [0.3, 0.8, 0.3] }}
+              style={{ left: `${15 + i * 10}%`, top: `${20 + i * 7}%` }}
+              animate={{ y: [0, -20, 0], opacity: [0.3, 0.6, 0.3] }}
               transition={{
-                duration: 3 + (i % 3),
+                duration: 4 + (i % 2),
                 repeat: Infinity,
-                delay: i * 0.3,
+                delay: i * 0.5,
               }}
             />
           ))}
@@ -1307,7 +1325,7 @@ function HeroSection({ onContactClick }: { onContactClick: () => void }) {
 }
 
 // ============================================================================
-// ANIMATED IMAGE with 3D effect
+// ANIMATED IMAGE - Optimized: no 3D transforms on mobile
 // ============================================================================
 function AnimatedImage({
   src,
@@ -1322,15 +1340,23 @@ function AnimatedImage({
 }) {
   const [isLoaded, setIsLoaded] = useState(false);
   const [hasError, setHasError] = useState(false);
+  const [isMobile, setIsMobile] = useState(true);
   const ref = useRef<HTMLDivElement>(null);
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
 
+  useEffect(() => {
+    const checkMobile = () => setIsMobile(window.innerWidth < 768);
+    checkMobile();
+    window.addEventListener("resize", checkMobile, { passive: true });
+    return () => window.removeEventListener("resize", checkMobile);
+  }, []);
+
   const handleMouseMove = (e: React.MouseEvent) => {
-    if (!ref.current) return;
+    if (isMobile || !ref.current) return;
     const rect = ref.current.getBoundingClientRect();
-    mouseX.set(((e.clientX - rect.left) / rect.width - 0.5) * 15);
-    mouseY.set(((e.clientY - rect.top) / rect.height - 0.5) * 15);
+    mouseX.set(((e.clientX - rect.left) / rect.width - 0.5) * 10);
+    mouseY.set(((e.clientY - rect.top) / rect.height - 0.5) * 10);
   };
 
   const handleMouseLeave = () => {
@@ -1341,17 +1367,15 @@ function AnimatedImage({
   const rotateY = useSpring(mouseX, { stiffness: 150, damping: 20 });
 
   return (
-    <m.div
+    <div
       ref={ref}
       className={`relative overflow-hidden w-full h-full ${className}`}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      style={{ perspective: "1000px" }}
-      whileHover={{ scale: 1.02 }}
-      transition={{ duration: 0.3 }}
+      style={isMobile ? undefined : { perspective: "1000px" }}
     >
       <m.div
-        style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
+        style={isMobile ? undefined : { rotateX, rotateY, transformStyle: "preserve-3d" }}
         className="relative w-full h-full"
       >
         {!isLoaded && !hasError && (
@@ -1376,27 +1400,38 @@ function AnimatedImage({
           />
         )}
       </m.div>
-    </m.div>
+    </div>
   );
 }
 
 // ============================================================================
-// ABOUT SECTION
+// ABOUT SECTION - Optimized: reduced parallax and continuous animations on mobile
 // ============================================================================
 function AboutSection() {
   const ref = useRef<HTMLDivElement>(null);
   const shouldReduceMotion = useReducedMotion();
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const checkMobile = () => setIsMobile(window.innerWidth < 768);
+    checkMobile();
+    window.addEventListener("resize", checkMobile, { passive: true });
+    return () => window.removeEventListener("resize", checkMobile);
+  }, []);
+
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ["start end", "end start"],
   });
+  
+  const disableParallax = isMobile || shouldReduceMotion;
   const y = useTransform(
     scrollYProgress,
     [0, 1],
-    shouldReduceMotion ? [0, 0] : [100, -100],
+    disableParallax ? [0, 0] : [50, -50],
   );
-  const scale = useTransform(scrollYProgress, [0, 0.5, 1], [0.8, 1, 0.8]);
-  const rotate = useTransform(scrollYProgress, [0, 1], [-5, 5]);
+  const scale = useTransform(scrollYProgress, [0, 0.5, 1], disableParallax ? [1, 1, 1] : [0.95, 1, 0.95]);
+  const rotate = useTransform(scrollYProgress, [0, 1], disableParallax ? [0, 0] : [-2, 2]);
 
   const statIconMap: Record<
     string,
@@ -1413,12 +1448,13 @@ function AboutSection() {
       ref={ref}
       className="py-24 px-4 relative overflow-hidden isolate"
     >
+      {/* Light background - hidden blur on mobile */}
       <div className="absolute inset-0 dark:hidden">
-        <div className="absolute top-1/2 left-0 w-64 h-64 bg-linear-to-r from-blue-100/40 to-indigo-100/20 rounded-full blur-3xl -translate-y-1/2" />
-        <div className="absolute bottom-0 right-1/4 w-56 h-56 bg-linear-to-l from-slate-200/40 to-slate-100/20 rounded-full blur-3xl" />
+        <div className="hidden md:block absolute top-1/2 left-0 w-64 h-64 bg-linear-to-r from-blue-100/40 to-indigo-100/20 rounded-full blur-3xl -translate-y-1/2" />
+        <div className="hidden md:block absolute bottom-0 right-1/4 w-56 h-56 bg-linear-to-l from-slate-200/40 to-slate-100/20 rounded-full blur-3xl" />
       </div>
       <div className="absolute inset-0 hidden dark:block">
-        <div className="absolute top-1/2 left-0 w-72 h-72 bg-emerald-500/5 rounded-full blur-3xl -translate-y-1/2" />
+        <div className="hidden md:block absolute top-1/2 left-0 w-72 h-72 bg-emerald-500/5 rounded-full blur-3xl -translate-y-1/2" />
       </div>
 
       <div className="max-w-6xl mx-auto">
@@ -1439,7 +1475,7 @@ function AboutSection() {
         </m.div>
 
         <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
-          {/* Photo */}
+          {/* Photo - simplified floating animations */}
           <m.div style={{ y }} className="relative order-2 lg:order-1">
             <m.div
               style={{ scale, rotate }}
@@ -1447,14 +1483,14 @@ function AboutSection() {
             >
               <m.div
                 className="absolute -inset-4 border-2 border-emerald-500/20 rounded-2xl"
-                animate={shouldReduceMotion ? {} : { rotate: [0, 2, 0, -2, 0] }}
-                transition={{ duration: 10, repeat: Infinity }}
+                animate={disableParallax ? {} : { rotate: [0, 1, 0, -1, 0] }}
+                transition={{ duration: 12, repeat: Infinity }}
               />
               <div className="relative h-full rounded-2xl overflow-hidden border border-border shadow-2xl">
                 <AnimatedImage
                   src={siteConfig.profileImage}
                   alt={siteConfig.name}
-                  fallbackText="ȘR"
+                  fallbackText="SR"
                   className="w-full h-full object-cover"
                 />
                 <div className="absolute inset-0 bg-linear-to-t from-background/80 via-transparent to-transparent" />
@@ -1471,25 +1507,26 @@ function AboutSection() {
                   </div>
                 </m.div>
               </div>
+              {/* Floating badges - static on mobile */}
               <m.div
-                className="absolute -top-6 -right-6 w-24 h-24 bg-linear-to-br from-emerald-500/20 to-blue-500/20 rounded-2xl border border-white/10 backdrop-blur-sm flex items-center justify-center"
+                className="hidden md:flex absolute -top-6 -right-6 w-24 h-24 bg-linear-to-br from-emerald-500/20 to-blue-500/20 rounded-2xl border border-white/10 backdrop-blur-sm items-center justify-center"
                 animate={
-                  shouldReduceMotion
+                  disableParallax
                     ? {}
-                    : { y: [0, -10, 0], rotate: [0, 5, 0] }
+                    : { y: [0, -8, 0] }
                 }
-                transition={{ duration: 5, repeat: Infinity }}
+                transition={{ duration: 6, repeat: Infinity }}
               >
                 <Code2 size={32} className="text-emerald-500" />
               </m.div>
               <m.div
-                className="absolute -bottom-4 -left-4 w-20 h-20 bg-linear-to-br from-blue-500/20 to-cyan-500/20 rounded-full border border-white/10 backdrop-blur-sm flex items-center justify-center"
+                className="hidden md:flex absolute -bottom-4 -left-4 w-20 h-20 bg-linear-to-br from-blue-500/20 to-cyan-500/20 rounded-full border border-white/10 backdrop-blur-sm items-center justify-center"
                 animate={
-                  shouldReduceMotion
+                  disableParallax
                     ? {}
-                    : { y: [0, 10, 0], rotate: [0, -5, 0] }
+                    : { y: [0, 8, 0] }
                 }
-                transition={{ duration: 4, repeat: Infinity, delay: 0.5 }}
+                transition={{ duration: 5, repeat: Infinity, delay: 0.5 }}
               >
                 <Sparkles size={24} className="text-blue-500" />
               </m.div>
@@ -1576,7 +1613,7 @@ function AboutSection() {
 }
 
 // ============================================================================
-// SERVICE CARD
+// SERVICE CARD - Optimized: reduced 3D transforms and continuous animations on mobile
 // ============================================================================
 function ServiceCard({
   service,
@@ -1589,54 +1626,60 @@ function ServiceCard({
 }) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
   const Icon = iconMap[service.icon];
+
+  useEffect(() => {
+    const checkMobile = () => setIsMobile(window.innerWidth < 768);
+    checkMobile();
+    window.addEventListener("resize", checkMobile, { passive: true });
+    return () => window.removeEventListener("resize", checkMobile);
+  }, []);
 
   return (
     <m.div
-      initial={{ opacity: 0, y: 50, rotateX: -15 }}
-      whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
+      initial={{ opacity: 0, y: 30 }}
+      whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-50px" }}
-      transition={{ duration: 0.6, delay: index * 0.15, type: "spring" }}
-      onHoverStart={() => setIsHovered(true)}
-      onHoverEnd={() => setIsHovered(false)}
+      transition={{ duration: 0.5, delay: index * 0.1 }}
+      onHoverStart={() => !isMobile && setIsHovered(true)}
+      onHoverEnd={() => !isMobile && setIsHovered(false)}
       className="group relative"
-      style={{ perspective: "1000px" }}
     >
-      <m.div
-        className="absolute -inset-1 bg-linear-to-br from-emerald-500/30 via-blue-500/20 to-cyan-500/30 rounded-3xl blur-xl"
-        animate={{ opacity: isHovered ? 0.8 : 0, scale: isHovered ? 1.05 : 1 }}
-        transition={{ duration: 0.3 }}
-      />
-      <m.div
+      {/* Glow effect - only on desktop hover */}
+      {!isMobile && (
+        <m.div
+          className="absolute -inset-1 bg-linear-to-br from-emerald-500/20 via-blue-500/15 to-cyan-500/20 rounded-3xl blur-xl"
+          animate={{ opacity: isHovered ? 0.6 : 0 }}
+          transition={{ duration: 0.3 }}
+        />
+      )}
+      <div
         className="relative bg-card rounded-3xl border border-border hover:border-blue-500/50 dark:hover:border-emerald-500/50 transition-all duration-300 overflow-hidden shadow-sm hover:shadow-lg dark:shadow-none"
-        layout
-        animate={{ rotateY: isHovered ? 2 : 0, rotateX: isHovered ? -2 : 0 }}
-        transition={{ type: "spring", stiffness: 300, damping: 20 }}
       >
         <div className="p-8 relative">
-          <m.div
-            className="w-16 h-16 bg-linear-to-br from-emerald-500/20 to-blue-500/20 rounded-2xl flex items-center justify-center mb-6 relative"
-            animate={{
-              rotate: isHovered ? [0, 5, -5, 0] : 0,
-              scale: isHovered ? 1.1 : 1,
-            }}
-            transition={{ duration: 0.5 }}
+          <div
+            className={`w-16 h-16 bg-linear-to-br from-emerald-500/20 to-blue-500/20 rounded-2xl flex items-center justify-center mb-6 relative transition-transform duration-300 ${
+              isHovered && !isMobile ? "scale-110" : ""
+            }`}
           >
-            <m.div
-              className="absolute inset-0 bg-blue-500/30 dark:bg-emerald-500/30 rounded-2xl blur-lg"
-              animate={{ opacity: isHovered ? 1 : 0 }}
+            <div
+              className={`absolute inset-0 bg-blue-500/30 dark:bg-emerald-500/30 rounded-2xl blur-lg transition-opacity duration-300 ${
+                isHovered ? "opacity-100" : "opacity-0"
+              }`}
             />
             <Icon
               size={32}
               className="text-emerald-600 dark:text-emerald-400 relative z-10"
             />
-          </m.div>
-          <m.h3
-            className="text-2xl font-bold text-foreground mb-3"
-            animate={{ x: isHovered ? 5 : 0 }}
+          </div>
+          <h3
+            className={`text-2xl font-bold text-foreground mb-3 transition-transform duration-300 ${
+              isHovered && !isMobile ? "translate-x-1" : ""
+            }`}
           >
             {service.title}
-          </m.h3>
+          </h3>
           <p className="text-muted-foreground mb-6">
             {service.shortDescription}
           </p>
@@ -1712,35 +1755,20 @@ function ServiceCard({
                   animate={{ y: 0, opacity: 1 }}
                   transition={{ delay: 0.4 }}
                 >
-                  <m.div
-                    className="absolute inset-0 bg-linear-to-r from-transparent via-white/20 to-transparent"
-                    animate={{ x: ["-100%", "200%"] }}
-                    transition={{
-                      duration: 2,
-                      repeat: Infinity,
-                      repeatDelay: 1,
-                    }}
-                  />
                   <span className="relative z-10">{service.cta}</span>
-                  <m.span
-                    className="relative z-10"
-                    animate={{ x: [0, 5, 0] }}
-                    transition={{ duration: 1, repeat: Infinity }}
-                  >
-                    <ArrowRight size={18} />
-                  </m.span>
+                  <ArrowRight size={18} className="relative z-10" />
                 </m.button>
               </div>
             </m.div>
           )}
         </AnimatePresence>
-      </m.div>
+      </div>
     </m.div>
   );
 }
 
 // ============================================================================
-// SERVICES SECTION
+// SERVICES SECTION - Optimized: reduced blur on mobile
 // ============================================================================
 function ServicesSection({ onContactClick }: { onContactClick: () => void }) {
   return (
@@ -1748,13 +1776,13 @@ function ServicesSection({ onContactClick }: { onContactClick: () => void }) {
       <div className="absolute inset-0 dark:hidden">
         <div className="absolute inset-0 bg-linear-to-br from-slate-100/80 via-white to-slate-50" />
         <div className="absolute inset-0 bg-[linear-gradient(rgba(148,163,184,0.08)_1px,transparent_1px),linear-gradient(90deg,rgba(148,163,184,0.08)_1px,transparent_1px)] bg-size-[40px_40px]" />
-        <div className="absolute top-0 right-0 w-100 h-100 bg-linear-to-bl from-blue-100/40 to-transparent rounded-full blur-3xl" />
-        <div className="absolute bottom-0 left-0 w-87.5 h-87.5 bg-linear-to-tr from-slate-200/50 to-transparent rounded-full blur-3xl" />
+        <div className="hidden md:block absolute top-0 right-0 w-100 h-100 bg-linear-to-bl from-blue-100/40 to-transparent rounded-full blur-3xl" />
+        <div className="hidden md:block absolute bottom-0 left-0 w-87.5 h-87.5 bg-linear-to-tr from-slate-200/50 to-transparent rounded-full blur-3xl" />
       </div>
       <div className="absolute inset-0 hidden dark:block">
         <div className="absolute inset-0 bg-secondary/30" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(16,185,129,0.1),transparent_50%)]" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,rgba(59,130,246,0.1),transparent_50%)]" />
+        <div className="hidden md:block absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(16,185,129,0.1),transparent_50%)]" />
+        <div className="hidden md:block absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,rgba(59,130,246,0.1),transparent_50%)]" />
       </div>
 
       <div className="max-w-6xl mx-auto relative">
@@ -1846,7 +1874,7 @@ function ServicesSection({ onContactClick }: { onContactClick: () => void }) {
 }
 
 // ============================================================================
-// PROJECT CARD
+// PROJECT CARD - Optimized: reduced animations on mobile
 // ============================================================================
 function ProjectCard({
   project,
@@ -1856,29 +1884,36 @@ function ProjectCard({
   index: number;
 }) {
   const [isHovered, setIsHovered] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const checkMobile = () => setIsMobile(window.innerWidth < 768);
+    checkMobile();
+    window.addEventListener("resize", checkMobile, { passive: true });
+    return () => window.removeEventListener("resize", checkMobile);
+  }, []);
 
   return (
     <m.div
-      initial={{ opacity: 0, y: 50, scale: 0.95 }}
-      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      initial={{ opacity: 0, y: 30 }}
+      whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-50px" }}
-      transition={{ duration: 0.6, delay: index * 0.15, type: "spring" }}
-      onHoverStart={() => setIsHovered(true)}
-      onHoverEnd={() => setIsHovered(false)}
-      className="group relative overflow-hidden rounded-2xl border border-border bg-card hover:border-blue-500/50 dark:hover:border-emerald-500/50 transition-all duration-500 shadow-sm hover:shadow-lg dark:shadow-none"
-      style={{ perspective: "1000px" }}
+      transition={{ duration: 0.5, delay: index * 0.1 }}
+      onHoverStart={() => !isMobile && setIsHovered(true)}
+      onHoverEnd={() => !isMobile && setIsHovered(false)}
+      className="group relative overflow-hidden rounded-2xl border border-border bg-card hover:border-blue-500/50 dark:hover:border-emerald-500/50 transition-all duration-300 shadow-sm hover:shadow-lg dark:shadow-none"
     >
-      <m.div
-        className={`absolute inset-0 bg-linear-to-br ${project.color}`}
-        animate={{ opacity: isHovered ? 1 : 0 }}
-        transition={{ duration: 0.3 }}
+      <div
+        className={`absolute inset-0 bg-linear-to-br ${project.color} transition-opacity duration-300 ${
+          isHovered ? "opacity-100" : "opacity-0"
+        }`}
       />
 
       <div className="aspect-video relative overflow-hidden">
-        <m.div
-          animate={{ scale: isHovered ? 1.1 : 1 }}
-          transition={{ duration: 0.5 }}
-          className="absolute inset-0"
+        <div
+          className={`absolute inset-0 transition-transform duration-500 ${
+            isHovered && !isMobile ? "scale-110" : "scale-100"
+          }`}
         >
           <AnimatedImage
             src={project.image}
@@ -1886,10 +1921,11 @@ function ProjectCard({
             fallbackText={project.title.slice(0, 2).toUpperCase()}
             className="w-full h-full object-cover"
           />
-        </m.div>
-        <m.div
-          className="absolute inset-0 bg-linear-to-t from-card via-card/50 to-transparent"
-          animate={{ opacity: isHovered ? 0.95 : 0.7 }}
+        </div>
+        <div
+          className={`absolute inset-0 bg-linear-to-t from-card via-card/50 to-transparent transition-opacity duration-300 ${
+            isHovered ? "opacity-95" : "opacity-70"
+          }`}
         />
         <m.div
           className="absolute top-4 right-4 flex gap-2"
@@ -1941,12 +1977,13 @@ function ProjectCard({
       </div>
 
       <div className="relative p-6">
-        <m.h3
-          className="text-xl font-semibold text-foreground mb-2"
-          animate={{ x: isHovered ? 5 : 0 }}
+        <h3
+          className={`text-xl font-semibold text-foreground mb-2 transition-transform duration-300 ${
+            isHovered && !isMobile ? "translate-x-1" : ""
+          }`}
         >
           {project.title}
-        </m.h3>
+        </h3>
         <p className="text-muted-foreground mb-4 line-clamp-3">
           {project.description}
         </p>
@@ -1971,18 +2008,18 @@ function ProjectCard({
 }
 
 // ============================================================================
-// PROJECTS SECTION
+// PROJECTS SECTION - Optimized: reduced blur on mobile
 // ============================================================================
 function ProjectsSection() {
   return (
     <section id="projects" className="py-24 px-4 relative overflow-hidden">
       <div className="absolute inset-0 dark:hidden">
-        <div className="absolute bottom-0 left-1/4 w-80 h-80 bg-linear-to-tr from-blue-100/30 to-indigo-100/20 rounded-full blur-3xl" />
-        <div className="absolute top-1/4 right-0 w-56 h-56 bg-linear-to-bl from-slate-200/40 to-slate-100/20 rounded-full blur-3xl" />
+        <div className="hidden md:block absolute bottom-0 left-1/4 w-80 h-80 bg-linear-to-tr from-blue-100/30 to-indigo-100/20 rounded-full blur-3xl" />
+        <div className="hidden md:block absolute top-1/4 right-0 w-56 h-56 bg-linear-to-bl from-slate-200/40 to-slate-100/20 rounded-full blur-3xl" />
       </div>
       <div className="absolute inset-0 hidden dark:block">
-        <div className="absolute bottom-0 left-1/4 w-96 h-96 bg-emerald-500/5 rounded-full blur-3xl" />
-        <div className="absolute top-1/4 right-0 w-64 h-64 bg-blue-500/5 rounded-full blur-3xl" />
+        <div className="hidden md:block absolute bottom-0 left-1/4 w-96 h-96 bg-emerald-500/5 rounded-full blur-3xl" />
+        <div className="hidden md:block absolute top-1/4 right-0 w-64 h-64 bg-blue-500/5 rounded-full blur-3xl" />
       </div>
 
       <div className="max-w-6xl mx-auto relative">
@@ -2052,12 +2089,7 @@ function ProjectsSection() {
           >
             <Github size={20} />
             <span>Vezi toate proiectele pe GitHub</span>
-            <m.span
-              animate={{ x: [0, 5, 0] }}
-              transition={{ duration: 1, repeat: Infinity }}
-            >
-              <ArrowRight size={16} />
-            </m.span>
+            <ArrowRight size={16} />
           </m.a>
         </m.div>
       </div>
@@ -2066,18 +2098,18 @@ function ProjectsSection() {
 }
 
 // ============================================================================
-// CONTACT SECTION
+// CONTACT SECTION - Optimized: reduced blur on mobile
 // ============================================================================
 function ContactSection({ onContactClick }: { onContactClick: () => void }) {
   return (
     <section id="contact" className="py-24 px-4 relative overflow-hidden">
       <div className="absolute inset-0 dark:hidden">
         <div className="absolute inset-0 bg-linear-to-br from-slate-100/60 via-white to-slate-50/80" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-125 h-125 bg-linear-to-r from-blue-100/30 via-slate-100/20 to-indigo-100/30 rounded-full blur-3xl" />
+        <div className="hidden md:block absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-125 h-125 bg-linear-to-r from-blue-100/30 via-slate-100/20 to-indigo-100/30 rounded-full blur-3xl" />
       </div>
       <div className="absolute inset-0 hidden dark:block">
         <div className="absolute inset-0 bg-secondary/30" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-200 h-200 bg-linear-to-r from-emerald-500/10 via-blue-500/10 to-emerald-500/10 rounded-full blur-3xl" />
+        <div className="hidden md:block absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-200 h-200 bg-linear-to-r from-emerald-500/10 via-blue-500/10 to-emerald-500/10 rounded-full blur-3xl" />
       </div>
 
       <div className="max-w-4xl mx-auto text-center relative">
@@ -2105,12 +2137,7 @@ function ContactSection({ onContactClick }: { onContactClick: () => void }) {
           >
             <Mail size={22} />
             Trimite un Mesaj
-            <m.span
-              animate={{ x: [0, 5, 0] }}
-              transition={{ duration: 1, repeat: Infinity }}
-            >
-              <ArrowRight size={22} />
-            </m.span>
+            <ArrowRight size={22} className="transition-transform group-hover:translate-x-1" />
           </m.button>
           <m.div
             initial={{ opacity: 0 }}
@@ -2470,7 +2497,7 @@ function ContactModal({
 }
 
 // ============================================================================
-// WHATSAPP FAB
+// WHATSAPP FAB - Optimized: no continuous ping animation
 // ============================================================================
 function WhatsAppFAB() {
   const [isHovered, setIsHovered] = useState(false);
@@ -2504,7 +2531,12 @@ function WhatsAppFAB() {
         whileHover={{ scale: 1.1 }}
         whileTap={{ scale: 0.9 }}
       >
-        <span className="absolute w-full h-full rounded-full bg-emerald-500 animate-ping opacity-30" />
+        {/* Ring effect only on hover instead of continuous ping */}
+        <span 
+          className={`absolute w-full h-full rounded-full bg-emerald-500 transition-all duration-300 ${
+            isHovered ? "scale-125 opacity-0" : "scale-100 opacity-0"
+          }`} 
+        />
         <WhatsAppIcon size={28} />
       </m.div>
     </m.a>

@@ -123,3 +123,30 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* Performance optimizations for mobile */
+@layer utilities {
+  /* Reduce motion for users who prefer it */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  /* Optimize blur elements on mobile */
+  @media (max-width: 767px) {
+    .blur-3xl {
+      filter: blur(32px);
+    }
+  }
+
+  /* GPU acceleration for animated elements */
+  .gpu-accelerated {
+    transform: translateZ(0);
+    backface-visibility: hidden;
+  }
+}
